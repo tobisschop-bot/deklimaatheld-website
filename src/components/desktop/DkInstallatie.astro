@@ -1,6 +1,6 @@
 ---
 // "Kies jouw installatie": 4 opstellingen met bewegende schematekening en uitleg
-import DkSchemas from './DkSchemas.astro';
+import { doorsnede } from './dkDoorsnede';
 import { warmtepompen, euro } from '../../data/warmtepompen';
 
 const systems = [
@@ -78,8 +78,8 @@ const data = { P, IDS, INFO, STATUS, MODELS };
           <p class="dkis__status"><span data-dot></span><span data-status>{STATUS.hybride[1]}</span></p>
         </div>
         <div class="dkis__teken">
-          <DkSchemas />
-          <div data-hotspots></div>
+          <div data-svg set:html={doorsnede('hybride')}></div>
+          <div class="dkis__hots" data-hotspots></div>
         </div>
         <figcaption>Schematisch. Rood: warm water. Blauw: koud of afgekoeld water en lucht. Geel: stroom van je zonnepanelen.</figcaption>
       </figure>
@@ -105,18 +105,33 @@ const data = { P, IDS, INFO, STATUS, MODELS };
 </section>
 
 <script>
+  import { doorsnede } from './dkDoorsnede';
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // leidingen tekenen zich in bij een nieuwe opstelling
+  const drawIn = (svg: SVGSVGElement) => {
+    if (RM) return;
+    const ps = svg.querySelectorAll<SVGPathElement>('.trk,.core');
+    ps.forEach((p) => { const L = p.getTotalLength(); p.style.transition = 'none'; p.style.strokeDasharray = String(L); p.style.strokeDashoffset = String(L); });
+    svg.getBoundingClientRect();
+    ps.forEach((p, i) => {
+      p.style.transition = `stroke-dashoffset .9s cubic-bezier(.6,0,.2,1) ${.1 + (i % 6) * .05}s`; p.style.strokeDashoffset = '0';
+      p.addEventListener('transitionend', () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.transition = ''; }, { once: true });
+    });
+  };
   document.querySelectorAll<HTMLElement>('[data-dk-is]').forEach((root) => {
     const D = JSON.parse(root.querySelector('[data-dk-is-data]')!.textContent || '{}');
     const fig = root.querySelector<HTMLElement>('.dkis__fig')!;
     const hot = root.querySelector<HTMLElement>('[data-hotspots]')!;
     const ov = root.querySelector<HTMLElement>('[data-overzicht]')!;
     const od = root.querySelector<HTMLElement>('[data-onderdeel]')!;
-    let sys = 'hybride', temp = 1;
+    const host = root.querySelector<HTMLElement>('[data-svg]')!;
+    let sys = 'hybride', temp = 1, drawn = 'hybride';
     const el = (tag: string, cls?: string, text?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
     const showPart = (id: string | null) => {
       ov.hidden = !!id; od.hidden = !id;
       hot.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('is-on', b.dataset.part === id));
+      const box = id ? od : ov; box.classList.remove('is-anim'); void box.offsetWidth; box.classList.add('is-anim');
       if (!id) return;
       const p = D.P[id];
       od.querySelector('[data-p="n"]')!.textContent = String(D.IDS[sys].indexOf(id) + 1);
@@ -126,7 +141,7 @@ const data = { P, IDS, INFO, STATUS, MODELS };
     };
     const render = () => {
       root.querySelectorAll<HTMLButtonElement>('.dkis__tab').forEach((b) => { const on = b.dataset.sys === sys; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', String(on)); });
-      root.querySelectorAll<SVGElement>('svg[data-sys]').forEach((s) => { if (s.dataset.sys === sys) s.removeAttribute('hidden'); else s.setAttribute('hidden', ''); });
+      if (drawn !== sys) { host.innerHTML = doorsnede(sys); drawn = sys; drawIn(host.querySelector('svg')!); }
       root.querySelectorAll<HTMLButtonElement>('.dkis__temps button').forEach((b) => { const on = Number(b.dataset.temp) === temp; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
       fig.style.setProperty('--flow', ['2.2s', '1.2s', '.6s'][temp]);
       fig.style.setProperty('--fan', ['2.6s', '1.2s', '.45s'][temp]);
@@ -138,6 +153,7 @@ const data = { P, IDS, INFO, STATUS, MODELS };
       D.IDS[sys].forEach((id: string, k: number) => {
         const p = D.P[id];
         const b = el('button', 'dk-hotspot', String(k + 1)) as HTMLButtonElement;
+        b.append(el('span', 'dkis__tt', p.t)); b.style.setProperty('--i', String(k));
         b.type = 'button'; b.dataset.part = id; b.setAttribute('aria-label', (k + 1) + ': ' + p.t);
         b.style.left = (p.x / 6.4).toFixed(2) + '%'; b.style.top = (p.y / 4.2).toFixed(2) + '%';
         b.addEventListener('click', () => showPart(id));
@@ -189,18 +205,55 @@ const data = { P, IDS, INFO, STATUS, MODELS };
   .ketel-aan .dkis__status [data-dot] { background: #E0A100; }
   .dkis__teken { position: relative; }
   .dkis__fig figcaption { margin-top: 12px; font-size: 13px; color: #5A6475; }
-  /* bewegende onderdelen in de tekening */
-  .dkis__teken :global(.stroom) { stroke-dasharray: 10 10; animation: dk-stroom var(--flow, 1.2s) linear infinite; }
-  .dkis__teken :global(.fan) { transform-box: fill-box; transform-origin: center; animation: dk-draai var(--fan, 1.2s) linear infinite; }
-  .dkis__teken :global(.vlam) { transform-box: fill-box; transform-origin: 50% 100%; animation: dk-vlam .5s ease-in-out infinite; }
-  .dkis__teken :global(.dkis-vlamgroep), .dkis__teken :global(.dkis-ketelpijp) { opacity: 0; transition: opacity .3s; }
-  .ketel-aan :global(.dkis-vlamgroep), .ketel-aan :global(.dkis-ketelpijp) { opacity: 1; }
-  .ketel-aan :global(.dkis-uit) { opacity: 0; }
-  .dkis__teken :global(.dkis-zon) { transition: opacity .3s; }
-  [data-temp="1"] :global(.dkis-zon) { opacity: .7; }
-  [data-temp="2"] :global(.dkis-zon) { opacity: .35; }
-  .dkis__teken :global(.dk-hotspot) { position: absolute; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; font: inherit; font-size: 15px; font-weight: 900; color: #fff; background: #D6283A; cursor: pointer; animation: dk-puls 1.8s ease-out infinite; }
-  .dkis__teken :global(.dk-hotspot.is-on) { background: #141A2E; animation: none; }
+  /* doorsnede-tekening (variant B): bewegende onderdelen */
+  .dkis__fig { --sky: #EEF2F7; }
+  .dkis__fig[data-temp="0"] { --sky: #FFF3E3; }
+  .dkis__fig[data-temp="2"] { --sky: #E2EEFA; }
+  .dkis__teken { border-radius: 16px; overflow: hidden; }
+  .dkis__teken :global(.sky) { fill: var(--sky); transition: fill .6s; }
+  .dkis__teken :global(.flow) { stroke-dasharray: 8 12; animation: dkis-dash var(--flow, 1.2s) linear infinite; }
+  .dkis__teken :global(.fan), .dkis__teken :global(.sunrays) { transform-box: fill-box; transform-origin: center; animation: dk-draai var(--fan, 1.2s) linear infinite; }
+  .dkis__teken :global(.sunrays) { animation-duration: 14s; }
+  .dkis__teken :global(.vlam) { transform-box: fill-box; transform-origin: 50% 100%; animation: dkis-vlam .45s ease-in-out infinite alternate; }
+  .dkis__teken :global(.vlamgroep), .dkis__teken :global(.kp) { opacity: 0; transition: opacity .4s; }
+  .ketel-aan :global(.vlamgroep), .ketel-aan :global(.kp) { opacity: 1; }
+  .dkis__teken :global(.uit) { transition: opacity .3s; }
+  .ketel-aan :global(.uit) { opacity: 0; }
+  .dkis__teken :global(.zon) { transition: opacity .5s; }
+  [data-temp="1"] :global(.zon) { opacity: .7; }
+  [data-temp="2"] :global(.zon) { opacity: .35; }
+  .dkis__teken :global(.drip path) { animation: dkis-drip 1s ease-in infinite; }
+  .dkis__teken :global(.drip path:nth-child(2)) { animation-delay: .33s; }
+  .dkis__teken :global(.drip path:nth-child(3)) { animation-delay: .66s; }
+  .dkis__teken :global(.heat path) { opacity: 0; animation: dkis-heat calc(var(--flow, 1.2s) * 2.2) ease-out infinite; }
+  .dkis__teken :global(.heat path:nth-child(2)) { animation-delay: .5s; }
+  .dkis__teken :global(.heat path:nth-child(3)) { animation-delay: 1s; }
+  .dkis__teken :global(.led) { animation: dkis-blink 2.4s ease-in-out infinite; }
+  .dkis__teken :global(.pt) { animation: dkis-pop .55s cubic-bezier(.2,.8,.2,1.15) both; animation-delay: calc(var(--i) * 70ms); }
+  .dkis__teken :global(.ice) { opacity: 0; transition: opacity .7s; }
+  [data-temp="2"] :global(.ice) { opacity: 1; }
+  .dkis__teken :global(.ice g) { animation: dkis-flake 6s ease-in-out infinite; }
+  .dkis__hots { position: absolute; inset: 0; }
+  .dkis__teken :global(.dk-hotspot) { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid #141A2E; font: inherit; font-size: 15px; font-weight: 900; color: #141A2E; background: #fff; cursor: pointer; transition: transform .2s, background .2s, color .2s; animation: dkis-hsin .4s cubic-bezier(.2,.8,.2,1.3) both, dkis-puls 1.8s ease-out 1.2s infinite; animation-delay: calc(.35s + var(--i) * 80ms), 1.2s; }
+  .dkis__teken :global(.dk-hotspot:hover), .dkis__teken :global(.dk-hotspot:focus-visible), .dkis__teken :global(.dk-hotspot.is-on) { background: #141A2E; color: #fff; }
+  .dkis__teken :global(.dk-hotspot:hover), .dkis__teken :global(.dk-hotspot:focus-visible) { transform: translate(-50%, -50%) scale(1.14); z-index: 3; }
+  .dkis__teken :global(.dk-hotspot.is-on) { animation: none; }
+  .dkis__teken :global(.dkis__tt) { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap; background: #141A2E; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+  .dkis__teken :global(.dk-hotspot:hover .dkis__tt), .dkis__teken :global(.dk-hotspot:focus-visible .dkis__tt) { opacity: 1; transform: translate(-50%, 0); }
+  .dkis__info > div:global(.is-anim) { animation: dkis-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes dkis-dash { to { stroke-dashoffset: -20; } }
+  @keyframes dkis-vlam { from { transform: scaleY(.82) scaleX(1.05); } to { transform: scaleY(1.12) scaleX(.94); } }
+  @keyframes dkis-drip { from { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(10px); opacity: 0; } }
+  @keyframes dkis-heat { 0% { transform: translateY(4px); opacity: 0; } 40% { opacity: .8; } 100% { transform: translateY(-10px); opacity: 0; } }
+  @keyframes dkis-blink { 50% { opacity: .35; } }
+  @keyframes dkis-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+  @keyframes dkis-flake { 50% { transform: translateY(6px) rotate(30deg); } }
+  @keyframes dkis-hsin { from { opacity: 0; transform: translate(-50%, -50%) scale(.3); } }
+  @keyframes dkis-puls { 0% { box-shadow: 0 0 0 0 rgba(20,26,46,.4); } 100% { box-shadow: 0 0 0 12px rgba(20,26,46,0); } }
+  @keyframes dkis-rise { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .dkis__teken :global(*), .dkis__info > div { animation: none !important; transition: none !important; }
+  }
   .dkis__info { background: #141A2E; color: #fff; border-radius: 24px; padding: 36px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
   .dkis__info > div { display: flex; flex-direction: column; gap: 14px; }
   .dkis__info > div[hidden] { display: none; }
