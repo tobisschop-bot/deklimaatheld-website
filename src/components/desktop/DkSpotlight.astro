@@ -158,12 +158,24 @@ const cfg = { gasprijs: AANNAMES.gasprijs, jaren: JAREN, startJaar: 3 };
     const komma = (x: number) => x.toFixed(1).replace('.', ',');
     let i = thumbs.findIndex((t) => t.classList.contains('is-on'));
     let k = 0;
+    let laad = 0;
+    // Alle kleurfoto's alvast laden, zodat wisselen direct gaat
+    data.forEach((p) => p.kleuren.forEach((kl) => { const im = new Image(); im.src = kl.img; }));
     let jaar = cfg.startJaar;
 
     const toonKleur = () => {
       const p = data[i], kl = p.kleuren[Math.min(k, p.kleuren.length - 1)];
       const img = f('img') as HTMLImageElement, pi = f('pi');
-      img.src = kl.img; img.alt = `${p.name} in ${kl.name.toLowerCase()}`;
+      const want = kl.img, token = ++laad;
+      img.alt = `${p.name} in ${kl.name.toLowerCase()}`;
+      // Eerst laden, dan pas wisselen; bij een fout één keer opnieuw proberen (Safari).
+      const zet = (url: string, poging: number) => {
+        const pre = new Image();
+        pre.onload = () => { if (token === laad) img.src = url; };
+        pre.onerror = () => { if (token !== laad) return; if (poging === 0) zet(want + (want.includes('?') ? '&' : '?') + 'r=' + Date.now(), 1); else img.src = want; };
+        pre.src = url;
+      };
+      zet(want, 0);
       pi.style.aspectRatio = String(kl.ar); pi.style.width = kl.pw.toFixed(1) + '%';
       if (kl.crop) { pi.classList.add('is-crop'); img.style.width = kl.crop.w + '%'; img.style.left = kl.crop.l + '%'; img.style.top = kl.crop.t + '%'; }
       else { pi.classList.remove('is-crop'); img.style.width = ''; img.style.left = ''; img.style.top = ''; }
