@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
 import { aircoNamen } from '../data/aircos';
 import { warmtepompen } from '../data/warmtepompen';
+import DkOfferte from '../components/desktop/DkOfferte.astro';
 
 const stappen = ['Dienst', 'Woning', 'Wensen', 'Gegevens'];
 
@@ -32,6 +33,7 @@ const na = [
 const modelNamen = { ...Object.fromEntries(warmtepompen.map((w) => [w.slug, w.name])), ...aircoNamen };
 ---
 <Base title="Offerte aanvragen – De Klimaatheld" description="Vraag gratis en vrijblijvend een offerte aan voor een warmtepomp, airco, cv-ketel, vloerverwarming of zonnepanelen in Den Haag en omstreken.">
+  <DkOfferte slot="desktop" diensten={diensten} bouwjaren={bouwjaren} woningtypes={woningtypes} verwarming={verwarming} wanneer={wanneer} />
   <PageHero label="Gratis & vrijblijvend" title="Vraag je offerte aan" lead="Binnen 1 werkdag een persoonlijk advies. Geen verkooppraatjes." />
 
   <section class="section of">
