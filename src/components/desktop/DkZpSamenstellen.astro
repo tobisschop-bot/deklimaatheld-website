@@ -62,16 +62,17 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
           <input id="dkz-aantal" type="range" min={reken.minPanelen} max={reken.maxPanelen} step="1" value={reken.startPanelen} data-z-n />
           <div class="dkz-schuif__schaal" aria-hidden="true"><span>{reken.minPanelen}</span><span>Klein dak · 8</span><span>Gemiddeld · 12</span><span>Groot · 20</span><span>{reken.maxPanelen}</span></div>
           <div class="dkz-stats">
-            <div><span>Vermogen</span><strong><b data-z-o="kwp">–</b> kWp</strong></div>
-            <div class="is-groen"><span>Opbrengst per jaar</span><strong>± <b data-z-o="kwh">–</b> kWh</strong></div>
-            <div><span>Dakruimte</span><strong>± <b data-z-o="m2">–</b> m²</strong></div>
+            <div><span>Vermogen</span><strong><b data-z-o="kwp">–</b><i> kWp</i></strong></div>
+            <div class="is-groen"><span>Opbrengst per jaar</span><strong>± <b data-z-o="kwh">–</b><i> kWh</i></strong></div>
+            <div class="is-zon"><span>Besparing per jaar</span><strong>± € <b data-z-o="eur">–</b></strong></div>
+            <div><span>Dakruimte</span><strong>± <b data-z-o="m2">–</b><i> m²</i></strong></div>
           </div>
-          <p class="dkz-noot">Indicatief rekenvoorbeeld. We meten je dak na bij de opname.</p>
+          <p class="dkz-noot">Indicatief: <span data-z-o="wp">–</span> Wp per paneel, opbrengst × € <span data-z-o="prijs">–</span> per kWh, als je de stroom zelf gebruikt. Teruggeleverde stroom levert minder op. We meten je dak na bij de opname.</p>
         </div>
       </div>
 
       <aside class="dkz-bon" aria-label="Live offertebon">
-        <div class="dkz-bon__top"><span class="dk-kicker">Live offertebon</span><span class="dkz-pil">± <b data-z-o="kwh">–</b> kWh/jaar</span></div>
+        <div class="dkz-bon__top"><span class="dk-kicker">Live offertebon</span><span class="dkz-pil">± € <b data-z-o="eur">–</b> per jaar</span></div>
         <div class="dkz-bon__titel"><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp</div>
         <p class="dkz-bon__sub" data-z-daksamen></p>
         <div class="dkz-bon__regels" data-z-regels></div>
@@ -89,10 +90,10 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       {panelen.map((p, i) => (
         <button type="button" class="dkz-optie" data-z-paneel={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
           <span class="dkz-paneel" style={`background-color:${p.kleur}`}></span>
-          <span><strong>{p.naam}</strong><small>{p.uitleg}</small></span>
+          <span><strong>{p.naam} <em class="dkz-wp">± {p.wp} Wp</em></strong><small>{p.uitleg}</small></span>
         </button>
       ))}
-      <p class="dkz-kaart__noot">A-merk. Wp per paneel en garantie hoor je in de offerte; het merk kiezen we samen.</p>
+      <p class="dkz-kaart__noot">A-merk. Het vermogen per paneel telt mee in je opbrengst en besparing. Merk en garantie kiezen we samen in de offerte.</p>
     </div>
 
     <div class="dkz-kaart">
@@ -144,7 +145,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
     <div class="dkz-bestel">
       <div class="dkz-bestel__tekst">
         <span class="dk-kicker">Klaar? Vraag je offerte aan</span>
-        <strong><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp · ± <b data-z-o="kwh">–</b> kWh/jaar</strong>
+        <strong><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp · ± <b data-z-o="kwh">–</b> kWh · ± € <b data-z-o="eur">–</b>/jaar</strong>
         <small data-z-samen></small>
       </div>
       <div class="dkz-bestel__prijs"><span>Indicatief</span><strong data-z-totaal>Op maat</strong></div>
@@ -157,9 +158,9 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
 
 <script>
   type Data = {
-    reken: { wpPerPaneel: number; m2PerPaneel: number; kwhPerWp: Record<string, Record<string, number>> };
+    reken: { m2PerPaneel: number; stroomprijs: number; kwhPerWp: Record<string, Record<string, number>> };
     daken: { id: string; naam: string; montage: string; liggingen: { id: string; naam: string }[] }[];
-    panelen: { id: string; naam: string; prijsPerStuk: number | null }[];
+    panelen: { id: string; naam: string; wp: number; prijsPerStuk: number | null }[];
     omvormers: { id: string; naam: string; merk: string; prijs: number | null }[];
     batterijPrijs: Record<string, Record<string, number | null>>;
     extraPrijs: { fase: number | null; optimizerPerStuk: number | null };
@@ -210,7 +211,8 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       });
 
       // cijfers (rekenvoorbeeld)
-      const kwpNum = (s.n * D.reken.wpPerPaneel) / 1000;
+      const wp = D.panelen.find((p) => p.id === s.paneel)!.wp;
+      const kwpNum = (s.n * wp) / 1000;
       const factor = (D.reken.kwhPerWp[s.dak] || {})[s.lig] ?? 0.8;
       const kwh = Math.round((kwpNum * 1000 * factor) / 10) * 10;
       const out: Record<string, string> = {
@@ -218,6 +220,9 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
         kwp: kwpNum.toFixed(1).replace('.', ','),
         kwh: kwh.toLocaleString('nl-NL'),
         m2: String(Math.round(s.n * D.reken.m2PerPaneel)),
+        eur: (Math.round((kwh * D.reken.stroomprijs) / 10) * 10).toLocaleString('nl-NL'),
+        prijs: D.reken.stroomprijs.toFixed(2).replace('.', ','),
+        wp: String(wp),
       };
       $$('[data-z-o]').forEach((el) => { el.textContent = out[el.dataset.zO!] ?? ''; });
 
@@ -328,12 +333,15 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   .dkz-schuif__top strong { font-size: 44px; font-weight: 900; font-stretch: 75%; color: #fff; }
   .dkz-schuif input[type="range"] { width: 100%; accent-color: var(--dk-red); height: 28px; margin: 4px 0; cursor: pointer; }
   .dkz-schuif__schaal { display: flex; justify-content: space-between; font-size: 12px; color: var(--dk-grey); }
-  .dkz-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-  .dkz-stats > div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px 14px; }
+  .dkz-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .dkz-stats > div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px; min-width: 0; }
   .dkz-stats span { display: block; font-size: 11px; color: var(--dk-grey); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
-  .dkz-stats strong { display: block; font-size: 28px; font-weight: 900; font-stretch: 80%; color: #fff; white-space: nowrap; }
+  .dkz-stats strong { display: block; font-size: 26px; font-weight: 900; font-stretch: 80%; color: #fff; white-space: nowrap; }
   .dkz-stats b { font-weight: inherit; }
+  .dkz-stats i { font-style: normal; font-size: 15px; font-weight: 800; }
   .dkz-stats .is-groen { background: rgba(30,158,106,.18); }
+  .dkz-stats .is-zon { background: rgba(255,211,107,.14); }
+  .dkz-stats .is-zon span, .dkz-stats .is-zon strong { color: #FFD36B; }
   .dkz-stats .is-groen span, .dkz-stats .is-groen strong { color: var(--dk-green-l); }
   .dkz-noot { font-size: 12px; color: var(--dk-grey); margin-top: 10px !important; }
 
@@ -365,6 +373,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   .dkz-optie strong { font-size: 17px; display: block; }
   .dkz-optie small { font-size: 13px; color: var(--dk-muted); display: block; margin-top: 2px; line-height: 1.4; }
   .dkz-optie__tekst { flex: 1; }
+  .dkz-wp { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); margin-left: 6px; letter-spacing: .02em; }
   .dkz-optie__kop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
   .dkz-optie__kop em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); text-transform: uppercase; letter-spacing: .08em; }
   .dkz-paneel { width: 40px; height: 54px; border-radius: 4px; flex: none; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; }
@@ -406,6 +415,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   @media (max-width: 1240px) {
     .dkz-pod__grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
     .dkz-huis { transform: scale(.86); transform-origin: left top; height: 250px; }
+    .dkz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dkz-flow { flex-wrap: wrap; }
     .dkz-flow p { margin-left: 0 !important; max-width: none; flex-basis: 100%; }
   }

@@ -6,8 +6,11 @@
 // TODO: Wp per paneel en m² uit het productblad van het gekozen paneel.
 // TODO: opbrengstfactoren (kWh per Wp per jaar) laten bevestigen.
 export const reken = {
-  wpPerPaneel: 430, // VOORBEELDWAARDE
+  // Wp per paneel staat per paneeltype hieronder (panelen[].wp).
   m2PerPaneel: 1.95, // VOORBEELDWAARDE
+  // Stroomprijs voor de indicatieve besparing (incl. energiebelasting en btw).
+  // Bron: ANWB, gemiddelde actuele stroomprijs € 0,26/kWh (juli 2026). Bijwerken als de prijs flink verandert.
+  stroomprijs: 0.26,
   minPanelen: 4,
   maxPanelen: 30,
   startPanelen: 12,
@@ -31,8 +34,9 @@ export const daken: { id: DakId; naam: string; montage: string; liggingKop: stri
 
 // Panelen: merk hoeft (nog) niet genoemd te worden.
 export const panelen = [
-  { id: 'black', naam: 'Full black', uitleg: 'Zwart paneel, zwart frame. Rustig op elk dak.', kleur: '#0F1424', prijsPerStuk: null as number | null }, // TODO prijs incl. montage
-  { id: 'std', naam: 'Standaard', uitleg: 'Blauwzwart paneel met zilver frame.', kleur: '#24406B', prijsPerStuk: null as number | null }, // TODO
+  // wp = vermogen per paneel. VOORBEELDWAARDEN: vervangen door de Wp uit het productblad van het paneel dat jullie leggen.
+  { id: 'black', naam: 'Full black', uitleg: 'Zwart paneel, zwart frame. Rustig op elk dak.', kleur: '#0F1424', wp: 430, prijsPerStuk: null as number | null }, // TODO prijs incl. montage
+  { id: 'std', naam: 'Standaard', uitleg: 'Blauwzwart paneel met zilver frame.', kleur: '#24406B', wp: 450, prijsPerStuk: null as number | null }, // TODO
 ];
 
 export const omvormers = [
