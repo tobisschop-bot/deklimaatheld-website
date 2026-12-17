@@ -686,15 +686,15 @@ export const configurators: Record<string, ConfigModel> = {
       { value: 'R290', label: 'Natuurlijk koudemiddel' },
     ],
     uitvoeringen: [
-      hybride(null),
-      { id: 'all-electric', name: 'All-electric', badge: 'Gasvrij', price: null, needsBoiler: true, text: 'Volledig zonder gas met de Quatt HeatCharger en HeatBattery voor verwarming én warm tapwater.' },
+      hybride(5230),
+      { id: 'all-electric', name: 'All-electric', badge: 'Gasvrij', price: 8950, needsBoiler: true, text: 'Volledig zonder gas met de Quatt HeatCharger en HeatBattery voor verwarming én warm tapwater.' },
     ],
     kleuren: [{ id: 'standaard', name: 'Standaard', hex: '#E9EAEC' }],
     kleurNote: 'De Quatt is leverbaar in één uitvoering.',
     boilers: [
-      { id: 'm', naam: 'HeatBattery M', liters: 0, persons: '1–2 personen', text: 'Warmtebuffer voor verwarming en tapwater', price: null },
-      { id: 'l', naam: 'HeatBattery L', liters: 0, persons: '3–4 personen', text: 'Warmtebuffer voor verwarming en tapwater', price: null, recommended: true },
-      { id: 'xl', naam: 'HeatBattery XL', liters: 0, persons: '4+ personen', text: 'Warmtebuffer voor verwarming en tapwater', price: null },
+      { id: 'm', naam: 'HeatBattery M', liters: 0, persons: '1–2 personen', text: 'Warmtebuffer voor verwarming en tapwater', price: 1950 },
+      { id: 'l', naam: 'HeatBattery L', liters: 0, persons: '3–4 personen', text: 'Warmtebuffer voor verwarming en tapwater', price: 2450, recommended: true },
+      { id: 'xl', naam: 'HeatBattery XL', liters: 0, persons: '4+ personen', text: 'Warmtebuffer voor verwarming en tapwater', price: 2950 },
     ],
     defaultBoiler: 'l',
     specs: [
@@ -712,7 +712,7 @@ export const configurators: Record<string, ConfigModel> = {
     inbegrepen,
     faq: [
       { q: 'Kan ik later van hybride naar all-electric?', a: 'Ja. Quatt biedt een upgrade naar All-Electric met de HeatCharger en HeatBattery, zodat je cv-ketel eruit kan.' },
-      { q: 'Wat kost een Quatt?', a: 'Dat hangt af van je woning en de uitvoering. Vraag advies aan, dan maken we een offerte op maat.' },
+      { q: 'Wat kost een Quatt?', a: 'Hybride v.a. € 5.230 en all-electric v.a. € 8.950 plus de HeatBattery (v.a. € 1.950), inclusief installatie. Dit zijn indicatieve prijzen; na een woningcheck krijg je een offerte op maat. De ISDE-subsidie gaat er nog af.' },
     ],
   },
 
