@@ -173,6 +173,9 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
     const s = { dak: 'schuin', lig: 'zuid', n: Number($<HTMLInputElement>('[data-z-n]').value), paneel: 'black', omv: 'hybride', bat: '', kwh: 10, fase: false, opt: false };
+    // ?batterij=Growatt of ?batterij=Sigenergy (link vanaf /zonnepanelen/) zet de batterij alvast aan
+    const qBat = new URLSearchParams(location.search).get('batterij') || '';
+    if (['Growatt', 'Sigenergy'].includes(qBat)) { s.bat = qBat; s.omv = 'hybride'; }
 
     const press = (els: HTMLElement[], attr: string, v: string) => els.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === v)));
     const omvMerk = (id: string) => (id === 'hybride' && s.bat === 'Sigenergy' ? 'Sigenergy' : D.omvormers.find((o) => o.id === id)!.merk);

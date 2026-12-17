@@ -97,6 +97,50 @@ const hero = Array.from({ length: 12 }, (_, i) => i);
     </div>
   </section>
 
+  <!-- THUISBATTERIJ -->
+  <section class="dk-wrap">
+    <div class="dkzp-bat">
+      <div class="dkzp-bat__gloed" aria-hidden="true"></div>
+      <div class="dkzp-bat__tekst">
+        <span class="dk-kicker dk-kicker--light">Thuisbatterij</span>
+        <h2 class="dkzp-h2 is-licht">De zon, ook <span>’s avonds</span></h2>
+        <p>Overdag wekken je panelen vaak meer op dan je gebruikt. Zonder batterij gaat dat het net op. Met een thuisbatterij bewaar je het voor de avond, als je kookt, wast of je warmtepomp draait. Zeker nu salderen stopt, gebruik je zo meer van je eigen stroom.</p>
+        <ul class="dkzp-bat__lijst">
+          <li><b>Panelen en batterij tegelijk.</b> Eén hybride omvormer voor allebei.</li>
+          <li><b>Of later erbij.</b> Kies nu een hybride omvormer, dan is je set batterij-ready.</li>
+          <li><b>Al panelen?</b> Vaak kan er een batterij bij. Soms is een andere omvormer nodig; dat bekijken we bij de opname.</li>
+          <li><b>Meterkast.</b> Bij een batterij is een 3-fase aansluiting vaak slim. We checken het vooraf.</li>
+        </ul>
+        <div class="dkzp-knoppen">
+          <a class="dk-btn dk-btn--red" href="/zonnepanelen/samenstellen/?batterij=Growatt">Stel samen met batterij →</a>
+          <a class="dk-btn dk-btn--ghost" href="/offerte/?dienst=Zonnepanelen">Alleen een batterij? Vraag aan</a>
+        </div>
+      </div>
+      <div class="dkzp-bat__rechts">
+        <div class="dkzp-dag">
+          <div class="dkzp-dag__kaart">
+            <span class="dkzp-dag__tijd is-dag">☀ Overdag</span>
+            <div class="dkzp-dag__flow"><span class="dkzp-tag is-zon">Panelen</span><i aria-hidden="true">→</i><span class="dkzp-tag">Huis</span><i aria-hidden="true">+</i><span class="dkzp-tag is-groen">Batterij laadt</span></div>
+            <p>Wat je niet direct gebruikt, gaat de batterij in.</p>
+          </div>
+          <div class="dkzp-dag__kaart">
+            <span class="dkzp-dag__tijd is-avond">☾ ’s Avonds</span>
+            <div class="dkzp-dag__flow"><span class="dkzp-tag is-groen">Batterij</span><i aria-hidden="true">→</i><span class="dkzp-tag">Huis</span></div>
+            <p>Je gebruikt je eigen zonnestroom in plaats van stroom van het net.</p>
+          </div>
+        </div>
+        <div class="dkzp-bat__merken">
+          <div><span class="dkzp-merk__cat">Merk</span><strong>Growatt</strong><small>Met Growatt hybride omvormer</small></div>
+          <div><span class="dkzp-merk__cat">Merk</span><strong>Sigenergy</strong><small>Met eigen hybride omvormer</small></div>
+        </div>
+        <figure class="dkzp-bat__foto">
+          <img src="/img/case-wateringen-batterij.webp" alt="Growatt-thuisbatterij van 16 kWh met omvormers in Wateringen" width="1000" height="1100" loading="lazy" />
+          <figcaption>Ons werk in Wateringen: thuisbatterij van 16 kWh.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <!-- CONFIGURATOR -->
   <section class="dk-wrap">
     <div class="dkzp-teaser">
@@ -314,7 +358,35 @@ const hero = Array.from({ length: 12 }, (_, i) => i);
   .dkzp-cta .dkzp-h2 { margin: 0 !important; font-size: 60px; }
   .dkzp-cta p { margin-top: 14px !important; font-size: 18px; color: var(--dk-line); }
 
+  .dkzp-bat { margin-top: 96px; position: relative; overflow: hidden; background: var(--dk-navy); border-radius: 28px; padding: 56px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; color: #fff; }
+  .dkzp-bat__gloed { position: absolute; left: -120px; bottom: -200px; width: 620px; height: 480px; border-radius: 50%; background: radial-gradient(ellipse, rgba(30,158,106,.28), rgba(30,158,106,0) 65%); pointer-events: none; }
+  .dkzp-bat__tekst { position: relative; }
+  .dkzp-bat__tekst .dkzp-h2 { margin-bottom: 18px !important; }
+  .dkzp-bat__tekst .dkzp-h2 span { color: var(--dk-green-l); }
+  .dkzp-bat__tekst > p { font-size: 17px; line-height: 1.6; color: var(--dk-soft); max-width: 560px; }
+  .dkzp-bat__lijst { list-style: none; margin: 24px 0 30px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .dkzp-bat__lijst li { position: relative; padding-left: 30px; font-size: 15px; line-height: 1.5; color: var(--dk-soft); }
+  .dkzp-bat__lijst li::before { content: ''; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--dk-green); box-shadow: inset 0 0 0 5px var(--dk-navy); border: 2px solid var(--dk-green); }
+  .dkzp-bat__lijst b { color: #fff; }
+  .dkzp-bat__rechts { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto auto; gap: 14px; align-content: start; }
+  .dkzp-dag { grid-column: 1; display: flex; flex-direction: column; gap: 14px; }
+  .dkzp-dag__kaart { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px; }
+  .dkzp-dag__tijd { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .dkzp-dag__tijd.is-dag { color: #FFD36B; } .dkzp-dag__tijd.is-avond { color: #9DB4CC; }
+  .dkzp-dag__flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 10px; }
+  .dkzp-dag__flow i { font-style: normal; color: var(--dk-grey); }
+  .dkzp-dag__flow .dkzp-tag.is-zon { color: var(--dk-navy); }
+  .dkzp-dag__kaart p { font-size: 14px; line-height: 1.5; color: var(--dk-soft); }
+  .dkzp-bat__foto { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .dkzp-bat__foto img { width: 100%; height: 100%; min-height: 380px; object-fit: cover; border-radius: 18px; }
+  .dkzp-bat__foto figcaption { margin-top: 8px; font-size: 12px; color: var(--dk-grey); }
+  .dkzp-bat__merken { grid-column: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dkzp-bat__merken > div { background: #fff; color: var(--dk-navy); border-radius: 16px; padding: 16px 18px; }
+  .dkzp-bat__merken strong { display: block; font-size: 22px; font-weight: 900; font-stretch: 80%; margin-top: 4px; }
+  .dkzp-bat__merken small { display: block; font-size: 13px; color: var(--dk-muted); margin-top: 2px; }
+
   @media (max-width: 1240px) {
+    .dkzp-bat { grid-template-columns: minmax(0, 1fr); padding: 48px; }
     .dkzp-h1 { font-size: 78px; }
     .dkzp-huis { transform: scale(.85); transform-origin: left center; }
     .dkzp-vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
