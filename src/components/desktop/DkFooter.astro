@@ -18,11 +18,11 @@ const year = new Date().getFullYear();
     </div>
     <div>
       <h3>Contact</h3>
-      <ul><li>{site.address}</li><li>{site.phone}</li><li>{site.email}</li><li>{site.hours}</li></ul>
+      <ul><li>{site.address}</li><li><a href={site.phoneHref}>{site.phone}</a></li><li><a href={`mailto:${site.email}`}>{site.email}</a></li><li>{site.hours}</li></ul>
     </div>
   </div>
   <div class="dk-wrap dkf__onder">
-    <span>© {year} {site.name}</span>
+    <span>© {year} {site.name} · {site.bedrijf} · KVK {site.kvk} · btw {site.btw}</span>
     <span><a href="/privacy/">Privacy</a> · <a href="/voorwaarden/">Voorwaarden</a></span>
   </div>
 </footer>

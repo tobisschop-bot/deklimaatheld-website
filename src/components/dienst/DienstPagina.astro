@@ -54,7 +54,6 @@ const check = '<path d="M20 6 9 17l-5-5"/>';
       ) : (
         <div class="placeholder d-product__ph">
           <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[data.product.icon]} />
-          <span>{data.product.placeholder}</span>
           {data.product.caption && <small>{data.product.caption}</small>}
         </div>
       )}

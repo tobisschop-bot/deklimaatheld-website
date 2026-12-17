@@ -1,12 +1,83 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+// Concepttekst (december 2026). Laten nakijken voordat dit als definitief geldt.
 ---
-<Base title="Algemene voorwaarden – De Klimaatheld">
+<Base title="Algemene voorwaarden – De Klimaatheld" description="De algemene voorwaarden van De Klimaatheld.">
   <PageHero title="Algemene voorwaarden" />
   <section class="section">
-    <div class="container">
-      <div class="placeholder">[Algemene voorwaarden volgt]</div>
+    <div class="container juridisch">
+      <p class="juridisch__datum">Laatst bijgewerkt: december 2026</p>
+
+      <h2>1. Wie zijn wij</h2>
+      <p>De Klimaatheld is een merk van {site.bedrijf}, {site.address}, KVK {site.kvk}, btw {site.btw}. Je bereikt ons via <a href={`mailto:${site.email}`}>{site.email}</a> en <a href={site.phoneHref}>{site.phone}</a> ({site.hours}).</p>
+
+      <h2>2. Wanneer gelden deze voorwaarden</h2>
+      <p>Deze voorwaarden gelden voor al onze offertes, opdrachten en servicepakketten voor installaties, onderhoud en service. Staat er in een offerte of overeenkomst iets anders, dan gaat de offerte of overeenkomst voor.</p>
+
+      <h2>3. Prijzen en offertes</h2>
+      <ul>
+        <li>Prijzen op deze website zijn indicatief en inclusief btw, tenzij anders vermeld. Ze zijn bedoeld als richtprijs en vormen geen aanbod.</li>
+        <li>Na een opname bij je thuis krijg je een offerte op maat. Die is 30 dagen geldig, tenzij er een andere termijn in staat.</li>
+        <li>Een opdracht komt tot stand als je de offerte schriftelijk of digitaal accepteert.</li>
+        <li>Subsidiebedragen (zoals de ISDE) zijn een inschatting. De overheid beslist over de toekenning; wij kunnen de hoogte of toekenning niet garanderen.</li>
+      </ul>
+
+      <h2>4. Uitvoering</h2>
+      <ul>
+        <li>We voeren het werk vakkundig uit, volgens de geldende regels en de voorschriften van de fabrikant.</li>
+        <li>Jij zorgt dat we bij de werkplek kunnen en dat de benodigde voorzieningen (zoals stroom en water) beschikbaar zijn.</li>
+        <li>Blijkt tijdens het werk dat er extra werk nodig is dat niet in de offerte staat, dan overleggen we eerst met je voordat we het uitvoeren.</li>
+        <li>Een afgesproken planning doen we ons uiterste best om te halen. Bij vertraging door bijvoorbeeld levertijden of het weer laten we je dat zo snel mogelijk weten.</li>
+      </ul>
+
+      <h2>5. Betaling</h2>
+      <ul>
+        <li>De betalingsafspraken voor een installatie staan in de offerte. Facturen betaal je binnen 14 dagen, tenzij anders afgesproken.</li>
+        <li>Servicepakketten betaal je per maand of per jaar via automatische incasso. Daarvoor sturen we je een digitale machtiging.</li>
+        <li>Betaal je niet op tijd, dan sturen we eerst een kosteloze herinnering met een nieuwe termijn van 14 dagen. Pas daarna kunnen wettelijke rente en incassokosten volgens de wet in rekening worden gebracht.</li>
+      </ul>
+
+      <h2>6. Herroepingsrecht</h2>
+      <p>Sluit je een overeenkomst met ons op afstand of buiten onze vestiging (bijvoorbeeld een servicepakket via deze website, of een opdracht bij je thuis), dan mag je die binnen 14 dagen zonder opgave van reden ontbinden. Laat het ons weten via <a href={`mailto:${site.email}`}>{site.email}</a>. Vraag je ons uitdrukkelijk om binnen die 14 dagen al te beginnen en ontbind je daarna, dan betaal je het deel van het werk dat al is uitgevoerd. Voor producten die speciaal voor jou zijn besteld of al zijn geïnstalleerd, kan het herroepingsrecht vervallen; dat staat dan in je offerte.</p>
+
+      <h2>7. Servicepakketten</h2>
+      <ul>
+        <li>Een servicepakket loopt eerst een jaar. Daarna is het maandelijks opzegbaar, met een opzegtermijn van een maand.</li>
+        <li>Wat er in je pakket zit, staat op de servicepagina en in je bevestiging.</li>
+        <li>Prijzen kunnen eens per jaar worden aangepast. Dat laten we je vooraf weten; ben je het er niet mee eens, dan kun je opzeggen.</li>
+        <li>Schade door verkeerd gebruik, bevriezing, ingrepen door anderen of slijtage van onderdelen die niet in je pakket zitten, valt niet onder het pakket.</li>
+      </ul>
+
+      <h2>8. Garantie</h2>
+      <ul>
+        <li>Op ons installatiewerk krijg je garantie volgens de offerte. Op producten geldt de garantie van de fabrikant; wij helpen je met de afhandeling.</li>
+        <li>Garantie vervalt bij verkeerd gebruik, ontbrekend onderhoud waar de fabrikant dat voorschrijft, of als iemand anders aan de installatie heeft gewerkt zonder ons overleg.</li>
+        <li>Je wettelijke rechten blijven altijd gelden.</li>
+      </ul>
+
+      <h2>9. Aansprakelijkheid</h2>
+      <p>Zijn wij aansprakelijk voor schade, dan is die beperkt tot het bedrag dat onze verzekering in dat geval uitkeert, of, als de verzekering niet uitkeert, tot het factuurbedrag van de opdracht. Deze beperking geldt niet bij opzet of grove schuld, en niet als de wet anders bepaalt.</p>
+
+      <h2>10. Klachten</h2>
+      <p>Niet tevreden? Laat het ons zo snel mogelijk weten, het liefst binnen twee weken nadat je het probleem ontdekt, via <a href={`mailto:${site.email}`}>{site.email}</a>. We reageren binnen 14 dagen en zoeken samen met je naar een oplossing.</p>
+
+      <h2>11. Privacy</h2>
+      <p>Hoe we met je gegevens omgaan, lees je in onze <a href="/privacy/">privacyverklaring</a>.</p>
+
+      <h2>12. Toepasselijk recht</h2>
+      <p>Op onze overeenkomsten is Nederlands recht van toepassing.</p>
     </div>
   </section>
 </Base>
+
+<style is:global>
+  .juridisch { max-width: 760px; }
+  .section .juridisch h2 { font-size: 1.3rem; line-height: 1.3; text-transform: none; letter-spacing: 0; hyphens: manual; margin: 32px 0 10px; }
+  .juridisch h2:first-of-type { margin-top: 8px; }
+  .juridisch p, .juridisch li { line-height: 1.65; }
+  .juridisch ul, .juridisch ol { padding-left: 1.2em; margin: 0 0 1em; display: grid; gap: 4px; }
+  .juridisch a { color: var(--red); }
+  .juridisch__datum { color: var(--muted); font-size: .9rem; }
+</style>

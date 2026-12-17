@@ -49,7 +49,7 @@ const onderwerpen = ['Warmtepomp', 'Airco', 'Vloerverwarming', 'Zonnepanelen', '
         <div class="dkct__bel">
           <p class="dkct__bel-kop">Liever even bellen?</p>
           <a href={site.phoneHref}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF8A95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>{site.phone}</a>
-          <a href={site.whatsappHref}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CC38A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>WhatsApp {site.whatsapp}</a>
+          {site.whatsapp && <a href={site.whatsappHref}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CC38A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>WhatsApp {site.whatsapp}</a>}
           <p class="dkct__uren">Bereikbaar {site.hours} · {site.region}</p>
         </div>
       </div>

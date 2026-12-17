@@ -13,8 +13,8 @@ const year = new Date().getFullYear();
       <h3>Contact</h3>
       <ul>
         <li>{site.address}</li>
-        <li>{site.phone}</li>
-        <li>{site.email}</li>
+        <li><a href={site.phoneHref}>{site.phone}</a></li>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         <li>{site.hours}</li>
       </ul>
     </div>
@@ -24,7 +24,7 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="container footer__bottom">
-    <span>© {year} {site.name}</span>
+    <span>© {year} {site.name} · {site.bedrijf} · KVK {site.kvk}</span>
     <span><a href="/privacy/">Privacy</a> · <a href="/voorwaarden/">Voorwaarden</a></span>
   </div>
 </footer>

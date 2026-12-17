@@ -10,7 +10,7 @@ import { pakketten, kenmerken, prijzen, aircoKenmerken, aircoExtraBinnendeel, ke
 const beloftes = [
   { t: 'Garantie blijft geldig', d: 'Met jaarlijks onderhoud door een erkend installateur houd je de fabrieksgarantie van je installatie in stand.' },
   { t: 'Monitoring op afstand', d: 'We kijken mee. Daalt je rendement of komt er een foutcode, dan bellen wij jou.' },
-  { t: 'Snel geholpen', d: 'Bij storing reageren we binnen [X] uur en lossen we veel al op afstand op.' },
+  { t: 'Snel geholpen', d: 'Bij een storing reageren we snel en lossen we veel al op afstand op.' },
   { t: 'Eén aanspreekpunt', d: 'Geen callcenter, maar een vast nummer en vaste gezichten.' },
 ];
 const storing = [
@@ -36,7 +36,7 @@ const cel = (v: boolean | string) => (v === true ? '✓' : v === false ? '–' :
   <section class="section section--tight">
     <div class="container sv-cta">
       <Button href="/service/afsluiten/" full>Servicepakket afsluiten →</Button>
-      <Button href={site.whatsappHref} variant="outline" full>Storing melden</Button>
+      <Button href={site.phoneHref} variant="outline" full>Storing melden</Button>
     </div>
   </section>
 
@@ -108,7 +108,7 @@ const cel = (v: boolean | string) => (v === true ? '✓' : v === false ? '–' :
       <div class="sv-contact card">
         <strong>Direct contact</strong>
         <a href={site.phoneHref}>📞 {site.phone}</a>
-        <a href={site.whatsappHref}>💬 WhatsApp {site.whatsapp}</a>
+        {site.whatsapp && <a href={site.whatsappHref}>💬 WhatsApp {site.whatsapp}</a>}
         <small>{site.hours}</small>
       </div>
     </div>
