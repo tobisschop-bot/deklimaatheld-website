@@ -90,10 +90,10 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       {panelen.map((p, i) => (
         <button type="button" class="dkz-optie" data-z-paneel={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
           <span class="dkz-paneel" style={`background-color:${p.kleur}`}></span>
-          <span><strong>{p.naam} <em class="dkz-wp">± {p.wp} Wp</em></strong><small>{p.uitleg}</small></span>
+          <span class="dkz-optie__tekst"><span class="dkz-label">{p.label}</span><span class="dkz-optie__kop"><strong>{p.naam}</strong><em>{p.wp} Wp</em></span><small>{p.uitleg}</small></span>
         </button>
       ))}
-      <p class="dkz-kaart__noot">A-merk. Het vermogen per paneel telt mee in je opbrengst en besparing. Merk en garantie kiezen we samen in de offerte.</p>
+      <p class="dkz-kaart__noot">Alle drie full black, A-merk. Het vermogen telt mee in je opbrengst en besparing. Merk en garantie kiezen we samen in de offerte.</p>
     </div>
 
     <div class="dkz-kaart">
@@ -160,7 +160,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   type Data = {
     reken: { m2PerPaneel: number; stroomprijs: number; kwhPerWp: Record<string, Record<string, number>> };
     daken: { id: string; naam: string; montage: string; liggingen: { id: string; naam: string }[] }[];
-    panelen: { id: string; naam: string; wp: number; prijsPerStuk: number | null }[];
+    panelen: { id: string; label: string; naam: string; wp: number; prijsPerStuk: number | null }[];
     omvormers: { id: string; naam: string; merk: string; prijs: number | null }[];
     batterijPrijs: Record<string, Record<string, number | null>>;
     extraPrijs: { fase: number | null; optimizerPerStuk: number | null };
@@ -173,7 +173,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
     const eur = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-    const s = { dak: 'schuin', lig: 'zuid', n: Number($<HTMLInputElement>('[data-z-n]').value), paneel: 'black', omv: 'hybride', bat: '', kwh: 10, fase: false, opt: false };
+    const s = { dak: 'schuin', lig: 'zuid', n: Number($<HTMLInputElement>('[data-z-n]').value), paneel: 'beste', omv: 'hybride', bat: '', kwh: 10, fase: false, opt: false };
     // ?batterij=Growatt of ?batterij=Sigenergy (link vanaf /zonnepanelen/) zet de batterij alvast aan
     const qBat = new URLSearchParams(location.search).get('batterij') || '';
     if (['Growatt', 'Sigenergy'].includes(qBat)) { s.bat = qBat; s.omv = 'hybride'; }
@@ -205,7 +205,6 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       const ow = s.dak === 'plat' && s.lig === 'oostwest';
       $$(`[data-z-huis="${s.dak}"] .dkz-slot`).forEach((el, i) => {
         el.classList.toggle('is-aan', i < s.n);
-        el.classList.toggle('is-std', s.paneel === 'std');
         el.classList.toggle('is-ow', ow);
         el.classList.toggle('is-oost', ow && i % 2 === 1);
       });
@@ -230,9 +229,9 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       const paneel = D.panelen.find((p) => p.id === s.paneel)!;
       const omv = D.omvormers.find((o) => o.id === s.omv)!;
       const ligNaam = dak.liggingen.find((l) => l.id === s.lig)?.naam.toLowerCase() || '';
-      $('[data-z-daksamen]').textContent = `${dak.naam}, ${ligNaam} · ${paneel.naam.toLowerCase()}`;
+      $('[data-z-daksamen]').textContent = `${dak.naam}, ${ligNaam} · ${paneel.label.toLowerCase()}, ${paneel.wp} Wp`;
       const regels: { l: string; d: string; p: number | null }[] = [
-        { l: `${s.n}× ${paneel.naam} paneel`, d: `Incl. ${dak.montage}`, p: paneel.prijsPerStuk == null ? null : paneel.prijsPerStuk * s.n },
+        { l: `${s.n}× ${paneel.label} · ${paneel.wp} Wp`, d: `${paneel.naam}, incl. ${dak.montage}`, p: paneel.prijsPerStuk == null ? null : paneel.prijsPerStuk * s.n },
         { l: `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer${s.omv === 'micro' ? 's' : ''}`, d: s.omv === 'micro' ? `${s.n} stuks` : 'Type stemmen we af op je set', p: omv.prijs },
       ];
       if (s.bat) regels.push({ l: `${s.bat} thuisbatterij ${s.kwh} kWh`, d: 'Incl. aansluiten', p: D.batterijPrijs[s.bat]?.[s.kwh] ?? null });
@@ -244,7 +243,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       const alles = regels.every((r) => r.p != null);
       const totTxt = alles ? 'v.a. ' + eur(regels.reduce((t, r) => t + (r.p || 0), 0)) : 'Op maat';
       $$('[data-z-totaal]').forEach((el) => { el.textContent = totTxt; });
-      $('[data-z-samen]').textContent = [`${paneel.naam} op ${dak.naam.toLowerCase()} (${ligNaam})`, `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer`, s.bat ? `${s.bat} batterij ${s.kwh} kWh` : 'geen batterij', s.fase ? '3-fase' : '', s.opt && s.omv !== 'micro' ? 'optimizers' : ''].filter(Boolean).join(' · ');
+      $('[data-z-samen]').textContent = [`${paneel.label} ${paneel.wp} Wp op ${dak.naam.toLowerCase()} (${ligNaam})`, `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer`, s.bat ? `${s.bat} batterij ${s.kwh} kWh` : 'geen batterij', s.fase ? '3-fase' : '', s.opt && s.omv !== 'micro' ? 'optimizers' : ''].filter(Boolean).join(' · ');
       $('[data-z-totnoot]').textContent = alles
         ? 'Indicatieve v.a.-prijs incl. montage en btw. Vaste prijs na de opname.'
         : 'Je prijs maken we op maat, na een korte opname bij je thuis.';
@@ -315,7 +314,6 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   .dkz-slot { height: 38px; border-radius: 2px; border: 1px dashed rgba(255,255,255,.25); }
   .dkz-dak--plat .dkz-slot { height: 22px; }
   .dkz-slot.is-aan { border: 0; box-shadow: 0 0 0 1px #3A4560; background-color: #0F1424; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; }
-  .dkz-slot.is-aan.is-std { background-color: #24406B; }
   .dkz-dak--plat .dkz-slot.is-aan { border-top: 4px solid #3A4560; }
   .dkz-dak--plat .dkz-slot.is-aan.is-ow { border-top: 0; border-right: 3px solid #3A4560; }
   .dkz-dak--plat .dkz-slot.is-aan.is-ow.is-oost { border-right: 0; border-left: 3px solid #3A4560; }
@@ -375,7 +373,10 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   .dkz-optie__tekst { flex: 1; }
   .dkz-wp { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); margin-left: 6px; letter-spacing: .02em; }
   .dkz-optie__kop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .dkz-optie__kop em { white-space: nowrap; }
   .dkz-optie__kop em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .dkz-label { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dk-red); margin-bottom: 2px; }
+  .dkz-optie[data-z-paneel="extra"] .dkz-label { color: #B88400; }
   .dkz-paneel { width: 40px; height: 54px; border-radius: 4px; flex: none; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; }
   .dkz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .dkz-chip { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--dk-line); background: #fff; color: var(--dk-navy); cursor: pointer; }

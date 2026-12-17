@@ -7,7 +7,7 @@
 // TODO: opbrengstfactoren (kWh per Wp per jaar) laten bevestigen.
 export const reken = {
   // Wp per paneel staat per paneeltype hieronder (panelen[].wp).
-  m2PerPaneel: 1.95, // VOORBEELDWAARDE
+  m2PerPaneel: 2.0, // 54-cels paneel ± 1,76 × 1,13 m (productbladen full black 465–485 Wp)
   // Stroomprijs voor de indicatieve besparing (incl. energiebelasting en btw).
   // Bron: ANWB, gemiddelde actuele stroomprijs € 0,26/kWh (juli 2026). Bijwerken als de prijs flink verandert.
   stroomprijs: 0.26,
@@ -32,11 +32,15 @@ export const daken: { id: DakId; naam: string; montage: string; liggingKop: stri
   },
 ];
 
-// Panelen: merk hoeft (nog) niet genoemd te worden.
+// Panelen: drie full black-varianten. Merk hoeft (nog) niet genoemd te worden.
+// Wp = gangbaar vermogen voor een 54-cels full black paneel in die klasse (productbladen 2026):
+//   beste keus 465 Wp n-type TOPCon (bijv. JA Solar JAM54D41-465 FB, DMEGC 465 full black),
+//   premium 475 Wp en extra premium 485 Wp back-contact zonder zichtbare lijnen (bijv. AIKO Neostar 3S 475/485).
+// TODO: vervangen door de Wp van de panelen die jullie echt leggen + prijs per stuk incl. montage.
 export const panelen = [
-  // wp = vermogen per paneel. VOORBEELDWAARDEN: vervangen door de Wp uit het productblad van het paneel dat jullie leggen.
-  { id: 'black', naam: 'Full black', uitleg: 'Zwart paneel, zwart frame. Rustig op elk dak.', kleur: '#0F1424', wp: 430, prijsPerStuk: null as number | null }, // TODO prijs incl. montage
-  { id: 'std', naam: 'Standaard', uitleg: 'Blauwzwart paneel met zilver frame.', kleur: '#24406B', wp: 450, prijsPerStuk: null as number | null }, // TODO
+  { id: 'beste', label: 'Beste keus', naam: 'Full black', uitleg: 'N-type paneel met zwart frame. Veel vermogen voor je geld.', kleur: '#0F1424', wp: 465, prijsPerStuk: null as number | null },
+  { id: 'premium', label: 'Premium', naam: 'Back-contact', uitleg: 'Contacten aan de achterkant: egaal zwart, zonder zichtbare lijnen. Sterker bij schaduw.', kleur: '#0B0F1C', wp: 475, prijsPerStuk: null as number | null },
+  { id: 'extra', label: 'Extra premium', naam: 'Back-contact top', uitleg: 'Het hoogste vermogen per paneel. Ideaal als je dak klein is.', kleur: '#070A14', wp: 485, prijsPerStuk: null as number | null },
 ];
 
 export const omvormers = [

@@ -403,7 +403,7 @@ const check = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" strok
     var n = parseInt(get('panelen'), 10) || 0;
     var dakN = { schuin: 'Schuin dak', plat: 'Plat dak' }[get('dak')] || '';
     var ligN = { zuid: 'zuid', zozw: 'zuidoost/-west', ow: 'oost of west', oostwest: 'oost-west' }[get('ligging')] || '';
-    var pan = { black: 'Full black', std: 'Standaard' }[get('paneel')] || nice(get('paneel'));
+    var pan = { beste: 'Full black (beste keus)', premium: 'Full black back-contact (premium)', extra: 'Full black back-contact top (extra premium)', black: 'Full black', std: 'Standaard' }[get('paneel')] || nice(get('paneel'));
     var omvN = { string: 'string', hybride: 'hybride', micro: 'micro' }[get('omvormer')] || '';
     var bat = get('batterij'); var batTxt = '';
     if (bat && bat !== '0') { var bp = bat.split('-'); batTxt = bp[0] + (bp[1] ? ' ' + bp[1] + ' kWh' : ''); }
