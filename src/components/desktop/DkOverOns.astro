@@ -5,7 +5,8 @@ const tegels = [
   { cat: 'Afgifte', c: '#D6283A', t: 'Vloerverwarming', img: '/img/case-vloer-woonkamer.webp', alt: 'Vloerverwarming in aanleg', href: '/vloerverwarming/' },
   { cat: 'Opslaan', c: '#1E9E6A', t: 'Thuisbatterij', img: '/img/case-leiden-batterij.webp', alt: 'Thuisbatterij met omvormer in Leiden', href: '/verduurzamen/' },
   { cat: 'Koelen', c: '#2F6FA8', t: 'Airco', img: '/img/case-amsterdam-airco.webp', alt: 'Daikin-airco in Amsterdam', href: '/airco/' },
-  { cat: 'Opwekken', c: '#B88400', t: 'Zonnepanelen', img: '/img/case-wateringen-batterij.webp', alt: 'Growatt-omvormers en thuisbatterij in Wateringen', href: '/zonnepanelen/' },
+  // Sfeerbeeld (geen eigen werk): Unsplash, foto Watt A Lot, Unsplash License. Vervangen door eigen foto zodra die er is.
+  { cat: 'Opwekken', c: '#B88400', t: 'Zonnepanelen', img: 'https://images.unsplash.com/photo-1655300256335-beef51a914fe?auto=format&fit=crop&w=900&q=75', alt: 'Huis met zonnepanelen op een pannendak (sfeerbeeld)', pos: '65% 30%', href: '/zonnepanelen/' },
   { cat: 'Elektra', c: '#141A2E', t: 'Meterkast en groepen', img: '/img/case-wateringen-meterkast.webp', alt: 'Nette meterkast in Wateringen', href: '/verduurzamen/' },
 ];
 const waarden = [
@@ -27,7 +28,7 @@ const waarden = [
     </article>
     {tegels.map((t) => (
       <a href={t.href} class:list={['dkoo__tegel', { 'is-hoog': t.hoog }]}>
-        {t.img ? <img src={t.img} alt={t.alt} loading="lazy" /> : <span class="dkoo__ph">{t.alt}</span>}
+        {t.img ? <img src={t.img} alt={t.alt} loading="lazy" style={t.pos ? `object-position:${t.pos}` : undefined} /> : <span class="dkoo__ph">{t.alt}</span>}
         <span class="dkoo__label"><span class="dkoo__cat" style={`background:${t.c}`}>{t.cat}</span><strong>{t.t}</strong></span>
       </a>
     ))}
