@@ -207,8 +207,10 @@ const stappen = [
                     <span class="dkc__opt-body dkc__opt-body--row">
                       {b.recommended && <span class="dkc__rec">Aanbevolen</span>}
                       <svg class="dkc__vat" width="34" height="64" viewBox="0 0 34 64" aria-hidden="true"><rect x="2" y={62 - h} width="30" height={h} rx="13" fill="#fff" stroke="#141A2E" stroke-width="2"></rect><rect class="dkc__water" x="5" y={59 - (h - 6) * 0.85} width="24" height={(h - 6) * 0.85} rx="10" fill="#CFE0F5" style={`--lo:${(h - 6) * 0.65}px`}></rect></svg>
-                      <span>
-                        <span class="dkc__opt-name">{bTitel(b)}</span>
+                      <span class="dkc__btxt">
+                        {b.naam && b.naam.includes(' ') && !b.liters
+                          ? <><span class="dkc__opt-kicker">{b.naam.slice(0, b.naam.lastIndexOf(' '))}</span><span class="dkc__opt-name">{b.naam.slice(b.naam.lastIndexOf(' ') + 1)}</span></>
+                          : <span class="dkc__opt-name">{bTitel(b)}</span>}
                         <span class="dkc__opt-text">{b.persons}</span>
                         <span class="dkc__opt-price">{b.price == null ? 'Op aanvraag' : `+ ${euro(b.price)}`}</span>
                       </span>
@@ -672,6 +674,9 @@ const stappen = [
   .dkc__opt-body--tile { align-items: center; text-align: center; }
   .dkc__opt-body--tile img { width: 100%; max-width: 120px; height: auto; }
   .dkc__opt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .dkc__btxt { min-width: 0; }
+  .dkc__btxt .dkc__opt-price { white-space: nowrap; }
+  .dkc__opt-kicker { display: block; font-size: 13px; font-weight: 800; color: #5B6275; margin-bottom: 1px; white-space: nowrap; }
   .dkc__opt-name { display: block; font-size: 19px; font-weight: 900; font-stretch: 75%; text-transform: uppercase; }
   .dkc__opt-text { display: block; font-size: 14px; line-height: 1.45; color: var(--dk-muted); }
   .dkc__opt-price { display: block; font-size: 15px; font-weight: 800; margin-top: auto; }
