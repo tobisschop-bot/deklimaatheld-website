@@ -140,6 +140,17 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       <span class="dkz-flow__p">Net</span>
       <p>Vanaf 1 januari 2027 stopt salderen. Hoe meer je zelf verbruikt, hoe meer je panelen opleveren.</p>
     </div>
+
+    <div class="dkz-bestel">
+      <div class="dkz-bestel__tekst">
+        <span class="dk-kicker">Klaar? Vraag je offerte aan</span>
+        <strong><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp · ± <b data-z-o="kwh">–</b> kWh/jaar</strong>
+        <small data-z-samen></small>
+      </div>
+      <div class="dkz-bestel__prijs"><span>Indicatief</span><strong data-z-totaal>Op maat</strong></div>
+      <a class="dk-btn dk-btn--red dkz-bestel__cta" href="/offerte/?dienst=Zonnepanelen" data-z-cta>Vraag offerte aan →</a>
+    </div>
+    <p class="dkz-bestel__klein">Vrijblijvend. Je keuzes gaan mee naar je aanvraag; we bellen je om een opname in te plannen.</p>
   </section>
 </main>
 <DkFooter />
@@ -223,7 +234,9 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
         .map((r) => `<div class="dkz-regel"><span><strong>${esc(r.l)}</strong><small>${esc(r.d)}</small></span><b>${r.p == null ? 'op maat' : eur(r.p)}</b></div>`)
         .join('');
       const alles = regels.every((r) => r.p != null);
-      $('[data-z-totaal]').textContent = alles ? 'v.a. ' + eur(regels.reduce((t, r) => t + (r.p || 0), 0)) : 'Op maat';
+      const totTxt = alles ? 'v.a. ' + eur(regels.reduce((t, r) => t + (r.p || 0), 0)) : 'Op maat';
+      $$('[data-z-totaal]').forEach((el) => { el.textContent = totTxt; });
+      $('[data-z-samen]').textContent = [`${paneel.naam} op ${dak.naam.toLowerCase()} (${ligNaam})`, `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer`, s.bat ? `${s.bat} batterij ${s.kwh} kWh` : 'geen batterij', s.fase ? '3-fase' : '', s.opt && s.omv !== 'micro' ? 'optimizers' : ''].filter(Boolean).join(' · ');
       $('[data-z-totnoot]').textContent = alles
         ? 'Indicatieve v.a.-prijs incl. montage en btw. Vaste prijs na de opname.'
         : 'Je prijs maken we op maat, na een korte opname bij je thuis.';
@@ -239,7 +252,7 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
       const q = new URLSearchParams({ dienst: 'Zonnepanelen', panelen: String(s.n), paneel: s.paneel, dak: s.dak, ligging: s.lig, omvormer: s.omv, batterij: s.bat ? `${s.bat}-${s.kwh}` : '0' });
       if (s.fase) q.set('3fase', '1');
       if (s.opt && s.omv !== 'micro') q.set('optimizers', '1');
-      $<HTMLAnchorElement>('[data-z-cta]').href = '/offerte/?' + q.toString();
+      $$<HTMLAnchorElement>('[data-z-cta]').forEach((a) => { a.href = '/offerte/?' + q.toString(); });
     }
 
     root.addEventListener('click', (e) => {
@@ -374,6 +387,18 @@ const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
   .dkz-flow__p.is-groen { background: var(--dk-green); border-color: var(--dk-green); font-weight: 800; }
   .dkz-flow__p.is-leeg { border-style: dashed; color: var(--dk-grey); }
   .dkz-flow p { margin-left: auto !important; color: var(--dk-soft); font-size: 14px; max-width: 360px; line-height: 1.4; }
+
+  /* bestelblok */
+  .dkz-bestel { margin-top: 20px; background: #fff; border: 2px solid var(--dk-red); border-radius: 18px; padding: 22px 28px; display: flex; align-items: center; gap: 32px; box-shadow: 0 0 0 4px #FBE3E5; }
+  .dkz-bestel__tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .dkz-bestel__tekst strong { font-size: 24px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; }
+  .dkz-bestel__tekst b { font-weight: inherit; }
+  .dkz-bestel__tekst small { font-size: 14px; color: var(--dk-muted); }
+  .dkz-bestel__prijs { text-align: right; }
+  .dkz-bestel__prijs span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-muted); }
+  .dkz-bestel__prijs strong { font-size: 32px; font-weight: 900; font-stretch: 80%; white-space: nowrap; }
+  .dkz-bestel__cta { font-size: 18px; padding: 18px 34px; white-space: nowrap; }
+  .dkz-bestel__klein { margin-top: 10px !important; font-size: 13px; color: var(--dk-muted); text-align: right; }
 
   @media (max-width: 1240px) {
     .dkz-pod__grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
