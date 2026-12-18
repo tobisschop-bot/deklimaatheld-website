@@ -19,16 +19,16 @@ const { faq } = Astro.props;
 const RVO = 'https://www.rvo.nl/subsidies-financiering/isde';
 const kort = (w: (typeof warmtepompen)[number]) => w.name.replace(new RegExp('^' + w.merk + '\\s+'), '');
 
-// Berekening per model. Is de ISDE onbekend, de prijs onbekend of de ISDE ≥ v.a.-prijs, dan tonen we geen nettobedrag.
+// Berekening per model. Is de ISDE of de prijs onbekend, dan tonen we geen nettobedrag. Is de ISDE ≥ v.a.-prijs, dan is de balk helemaal groen en is je deel € 0.
 const modellen = warmtepompen.map((w) => {
-  const bekend = w.from != null && w.isde != null && w.isde < w.from;
-  const pct = bekend ? Math.round((w.isde! / w.from!) * 100) : 0;
+  const bekend = w.from != null && w.isde != null;
+  const pct = bekend ? Math.min(100, Math.round((w.isde! / w.from!) * 100)) : 0;
   return {
     slug: w.slug, merk: w.merk, naam: w.name, kort: kort(w), img: w.img, page: w.page ?? '/offerte/',
     prijs: w.from != null ? euro(w.from) : 'Op aanvraag',
     isde: w.isde != null ? `tot ${euro(w.isde)}` : 'Op aanvraag',
     isdeMin: w.isde != null ? `– ${euro(w.isde)}` : 'Op aanvraag',
-    netto: bekend ? euro(w.from! - w.isde!) : 'Op aanvraag',
+    netto: bekend ? euro(Math.max(0, w.from! - w.isde!)) : 'Op aanvraag',
     pct, bekend,
   };
 });
