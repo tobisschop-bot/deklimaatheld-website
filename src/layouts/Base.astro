@@ -23,6 +23,19 @@ const hasDesktop = dkHtml.trim().length > 0;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <!-- Smal desktopvenster (700–1023 px, muis): toon de desktopversie op 1024 px breed en schaal hem
+         met zoom mee met het venster, in plaats van naar de mobiele site te springen. -->
+    <script is:inline>
+      (function () {
+        var mq = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)');
+        function pas() {
+          var w = window.innerWidth;
+          document.documentElement.style.zoom = (mq.matches && w < 1024) ? String(w / 1024) : '';
+        }
+        pas();
+        window.addEventListener('resize', pas);
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
@@ -50,8 +63,8 @@ const hasDesktop = dkHtml.trim().length > 0;
 <style is:global>
   /* Schakelaar mobiel ↔ desktop. Onder 1024 px verandert er niets aan de mobiele site. */
   .dk-site { display: none; }
-  @media (max-width: 1023.98px) { body.dk-std > .dkh, body.dk-std > .dkf { display: none !important; } }
-  @media (min-width: 1024px) {
+  @media (max-width: 699.98px), (max-width: 1023.98px) and (hover: none), (max-width: 1023.98px) and (pointer: coarse) { body.dk-std > .dkh, body.dk-std > .dkf { display: none !important; } }
+  @media (min-width: 1024px), (hover: hover) and (pointer: fine) and (min-width: 700px) {
     html:has(body.dk-page) { background: #0B132B; }
     body.dk-page { max-width: none; margin: 0; box-shadow: none; background: #0B132B; }
     body.dk-page .mb-site { display: none; }

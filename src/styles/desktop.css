@@ -4,7 +4,7 @@
    zodat het altijd wint van de (scoped) mobiele stijlen en mobiel nooit raakt.
    De homepage heeft een eigen desktopversie (src/components/desktop/).
    ===================================================================== */
-@media (min-width: 1024px) {
+@media (min-width: 1024px), (hover: hover) and (pointer: fine) and (min-width: 700px) {
 html body.dk-std {
   --max: 1280px;
   --gutter: 32px;
