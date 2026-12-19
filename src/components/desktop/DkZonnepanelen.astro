@@ -1,0 +1,396 @@
+---
+// Desktopversie (≥ 1024 px) van /zonnepanelen/.
+// Hero, salderen stopt per 2027, waarom, hoe het werkt, configurator-teaser, merken, werkwijze,
+// echte cases (Wateringen, Leiden), vragen en slot-CTA. Inhoud uit src/data/zonnepanelen.ts.
+// Geen gegenereerde beelden als eigen werk: de cases gebruiken alleen echte foto's.
+import DkHeader from './DkHeader.astro';
+import DkFooter from './DkFooter.astro';
+import { merken, faq } from '../../data/zonnepanelen';
+
+const hero = Array.from({ length: 12 }, (_, i) => i);
+---
+<DkHeader />
+<main class="dkzp">
+
+  <!-- HERO -->
+  <section class="dkzp-hero">
+    <div class="dkzp-hero__gloed" aria-hidden="true"></div>
+    <div class="dk-wrap dkzp-hero__grid">
+      <div>
+        <span class="dk-kicker dk-kicker--light">Opwekken · Zonnepanelen</span>
+        <h1 class="dkzp-h1">Stroom van<br /><span>je eigen dak</span></h1>
+        <p class="dkzp-lead">Full black panelen, een omvormer die klaar is voor een batterij en nette montage. Stel je set zelf samen en zie direct wat je opwekt.</p>
+        <div class="dkzp-knoppen">
+          <a class="dk-btn dk-btn--red" href="/zonnepanelen/samenstellen/">Stel je set samen →</a>
+          <a class="dk-btn dk-btn--ghost" href="/offerte/?dienst=Zonnepanelen">Vraag offerte aan</a>
+        </div>
+        <ul class="dkzp-usps">
+          <li>✓ Vaste prijs, incl. montage</li>
+          <li>✓ Panelen, omvormer en batterij uit één hand</li>
+        </ul>
+      </div>
+      <div class="dkzp-huis" aria-hidden="true">
+        <span class="dkzp-huis__gevel"></span>
+        <div class="dkzp-huis__dak"><div>{hero.map(() => <span></span>)}</div></div>
+        <span class="dkzp-huis__zij"></span>
+        <div class="dkzp-huis__muur"><i></i><b></b><i></i></div>
+        <span class="dkzp-huis__tag">12 panelen · full black</span>
+        <span class="dkzp-huis__tag is-groen">Verwarmen met eigen stroom</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALDEREN -->
+  <section class="dkzp-salder">
+    <div class="dk-wrap dkzp-salder__in">
+      <span class="dkzp-salder__datum">1 jan 2027</span>
+      <p><strong>Salderen stopt.</strong> Stroom die je teruglevert kun je dan niet meer wegstrepen tegen je verbruik. Je krijgt wel een terugleververgoeding. Wat je zelf gebruikt, levert dus het meest op: met een thuisbatterij, warmtepomp of airco.</p>
+    </div>
+  </section>
+
+  <!-- WAAROM -->
+  <section class="dk-wrap dkzp-sec">
+    <span class="dk-kicker">Waarom zonnepanelen</span>
+    <h2 class="dkzp-h2">Je eigen stroom, slim gebruikt</h2>
+    <div class="dkzp-drie">
+      <article class="dkzp-kaart">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B88400" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+        <h3>Minder stroom inkopen</h3>
+        <p>Wat je dak opwekt, hoef je niet te kopen. Zeker overdag, als de wasmachine, vaatwasser of laadpaal draait.</p>
+      </article>
+      <article class="dkzp-kaart is-donker">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF8A95" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg>
+        <h3>Verwarmen met eigen stroom</h3>
+        <p>Combineer je panelen met een warmtepomp of airco. Dan verwarm (en koel) je je huis voor een deel met stroom van je eigen dak.</p>
+        <a href="/warmtepompen/">Bekijk warmtepompen →</a>
+      </article>
+      <article class="dkzp-kaart">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E9E6A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 12h6"/></svg>
+        <h3>Klaar voor een batterij</h3>
+        <p>Met een hybride omvormer zet je er later makkelijk een thuisbatterij bij. Overdag opladen, ’s avonds gebruiken.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- HOE HET WERKT -->
+  <section class="dk-wrap dkzp-sec">
+    <span class="dk-kicker">Hoe het werkt</span>
+    <h2 class="dkzp-h2">Van zonlicht tot stopcontact</h2>
+    <div class="dkzp-flow">
+      <div class="dkzp-kaart">
+        <span class="dkzp-tag is-zon">1 · Paneel</span>
+        <h3>Vangt zonlicht</h3>
+        <p>Het paneel maakt van licht gelijkstroom. Ook bij bewolking, alleen minder.</p>
+      </div>
+      <span class="dkzp-pijl" aria-hidden="true">→</span>
+      <div class="dkzp-kaart">
+        <span class="dkzp-tag is-rood">2 · Omvormer</span>
+        <h3>Maakt er netstroom van</h3>
+        <p>De omvormer zet gelijkstroom om in de wisselstroom uit je stopcontact. Growatt of Enphase.</p>
+      </div>
+      <span class="dkzp-pijl" aria-hidden="true">→</span>
+      <div class="dkzp-kaart is-donker dkzp-flow__drie">
+        <div><span class="dkzp-tag">Huis</span><p>Eerst gebruik je het zelf.</p></div>
+        <div><span class="dkzp-tag is-groen">Batterij</span><p>Over? Dan laadt je batterij op.</p></div>
+        <div><span class="dkzp-tag is-leeg">Net</span><p>Nog steeds over? Dan lever je terug.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THUISBATTERIJ -->
+  <section class="dk-wrap">
+    <div class="dkzp-bat">
+      <div class="dkzp-bat__gloed" aria-hidden="true"></div>
+      <div class="dkzp-bat__tekst">
+        <span class="dk-kicker dk-kicker--light">Thuisbatterij</span>
+        <h2 class="dkzp-h2 is-licht">De zon, ook <span>’s avonds</span></h2>
+        <p>Overdag wekken je panelen vaak meer op dan je gebruikt. Zonder batterij gaat dat het net op. Met een thuisbatterij bewaar je het voor de avond, als je kookt, wast of je warmtepomp draait. Zeker nu salderen stopt, gebruik je zo meer van je eigen stroom.</p>
+        <ul class="dkzp-bat__lijst">
+          <li><b>Panelen en batterij tegelijk.</b> Eén hybride omvormer voor allebei.</li>
+          <li><b>Of later erbij.</b> Kies nu een hybride omvormer, dan is je set batterij-ready.</li>
+          <li><b>Al panelen?</b> Vaak kan er een batterij bij. Soms is een andere omvormer nodig; dat bekijken we bij de opname.</li>
+          <li><b>Meterkast.</b> Bij een batterij is een 3-fase aansluiting vaak slim. We checken het vooraf.</li>
+        </ul>
+        <div class="dkzp-knoppen">
+          <a class="dk-btn dk-btn--red" href="/zonnepanelen/samenstellen/?batterij=Growatt">Stel samen met batterij →</a>
+          <a class="dk-btn dk-btn--ghost" href="/offerte/?dienst=Zonnepanelen">Alleen een batterij? Vraag aan</a>
+        </div>
+      </div>
+      <div class="dkzp-bat__rechts">
+        <div class="dkzp-dag">
+          <div class="dkzp-dag__kaart">
+            <span class="dkzp-dag__tijd is-dag">☀ Overdag</span>
+            <div class="dkzp-dag__flow"><span class="dkzp-tag is-zon">Panelen</span><i aria-hidden="true">→</i><span class="dkzp-tag">Huis</span><i aria-hidden="true">+</i><span class="dkzp-tag is-groen">Batterij laadt</span></div>
+            <p>Wat je niet direct gebruikt, gaat de batterij in.</p>
+          </div>
+          <div class="dkzp-dag__kaart">
+            <span class="dkzp-dag__tijd is-avond">☾ ’s Avonds</span>
+            <div class="dkzp-dag__flow"><span class="dkzp-tag is-groen">Batterij</span><i aria-hidden="true">→</i><span class="dkzp-tag">Huis</span></div>
+            <p>Je gebruikt je eigen zonnestroom in plaats van stroom van het net.</p>
+          </div>
+        </div>
+        <div class="dkzp-bat__merken">
+          <div><span class="dkzp-merk__cat">Merk</span><strong>Growatt</strong><small>Met Growatt hybride omvormer</small></div>
+          <div><span class="dkzp-merk__cat">Merk</span><strong>Sigenergy</strong><small>Met eigen hybride omvormer</small></div>
+        </div>
+        <figure class="dkzp-bat__foto">
+          <img src="/img/case-wateringen-batterij.webp" alt="Growatt-thuisbatterij van 16 kWh met omvormers in Wateringen" width="1000" height="1100" loading="lazy" />
+          <figcaption>Ons werk in Wateringen: thuisbatterij van 16 kWh.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIGURATOR -->
+  <section class="dk-wrap">
+    <div class="dkzp-teaser">
+      <div class="dkzp-teaser__gloed" aria-hidden="true"></div>
+      <div class="dkzp-teaser__tekst">
+        <span class="dk-kicker dk-kicker--light">Samenstellen</span>
+        <h2 class="dkzp-h2 is-licht">Schuif. Kies. <span>Wek op.</span></h2>
+        <p>Kies je dak, schuif het aantal panelen en kies je omvormer en batterij. Je ziet direct het vermogen, de opbrengst en je bon.</p>
+        <a class="dk-btn dk-btn--red" href="/zonnepanelen/samenstellen/">Start de configurator →</a>
+      </div>
+      <div class="dkzp-teaser__mock" aria-hidden="true">
+        <div class="dkzp-teaser__top"><span>Aantal panelen</span><strong>12</strong></div>
+        <div class="dkzp-teaser__balk"><i></i><b></b></div>
+        <div class="dkzp-teaser__duo">
+          <div><span>Omvormer</span><strong>Growatt hybride</strong></div>
+          <div class="is-groen"><span>Batterij</span><strong>Sigenergy</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MERKEN -->
+  <section class="dk-wrap dkzp-sec">
+    <span class="dk-kicker">Waar we mee werken</span>
+    <h2 class="dkzp-h2">Merken die we kennen</h2>
+    <div class="dkzp-vier">
+      {merken.map((m) => (
+        <article class="dkzp-kaart dkzp-merk">
+          <span class="dkzp-merk__cat">{m.cat}</span>
+          <h3>{m.naam}</h3>
+          <p>{m.tekst}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- WERKWIJZE -->
+  <section class="dk-wrap dkzp-sec">
+    <span class="dk-kicker">Onze werkwijze</span>
+    <h2 class="dkzp-h2">Strak geregeld, in vier stappen</h2>
+    <ol class="dkzp-stappen">
+      <li class="is-rood"><span>01</span><h3>Stel samen of vraag aan</h3><p>Via de configurator of met een korte aanvraag.</p></li>
+      <li><span>02</span><h3>Opname bij je thuis</h3><p>We bekijken je dak, de ligging en je meterkast.</p></li>
+      <li><span>03</span><h3>Offerte met vaste prijs</h3><p>Een duidelijk voorstel, inclusief montage.</p></li>
+      <li class="is-groen"><span>04</span><h3>Montage en oplevering</h3><p>We leggen alles aan, testen het en leggen de app uit.</p></li>
+    </ol>
+  </section>
+
+  <!-- ONS WERK -->
+  <section class="dk-wrap dkzp-sec">
+    <span class="dk-kicker">Ons werk</span>
+    <h2 class="dkzp-h2">Zo ziet het eruit</h2>
+    <div class="dkzp-cases">
+      <article class="dkzp-case dkzp-case--groot">
+        <img src="/img/case-wateringen-batterij.webp" alt="Growatt-omvormers en thuisbatterij van 16 kWh in de berging" width="1000" height="1100" loading="lazy" />
+        <div class="dkzp-case__tekst">
+          <span class="dkzp-merk__cat">Wateringen</span>
+          <h3>Zonnepanelen, thuisbatterij en driefase meterkast</h3>
+          <p>We legden zonnepanelen, plaatsten een thuisbatterij van 16 kWh en vervingen de meterkast door een driefase meterkast. Zo kan de woning de stroom aan van panelen, batterij en elektrische apparaten.</p>
+          <img class="dkzp-case__klein" src="/img/case-wateringen-groepen.webp" alt="De nieuwe driefase groepenkast met aardlekschakelaars en hoofdschakelaar" width="900" height="783" loading="lazy" />
+        </div>
+      </article>
+      <article class="dkzp-case">
+        <img src="/img/case-leiden-batterij.webp" alt="Growatt-thuisbatterij met omvormer in Leiden" width="900" height="783" loading="lazy" />
+        <div class="dkzp-case__tekst">
+          <span class="dkzp-merk__cat">Leiden</span>
+          <h3>All-electric met thuisbatterij</h3>
+          <p>Gas eraf, een Weheat-warmtepomp erin, en daarbij een Growatt APX-thuisbatterij van 10 kWh met omvormer.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- VRAGEN -->
+  <section class="dk-wrap dkzp-sec dkzp-faq">
+    <div>
+      <span class="dk-kicker">Vragen</span>
+      <h2 class="dkzp-h2">Goed om te weten</h2>
+      <p class="dkzp-faq__intro">Staat je vraag er niet bij? Vraag een offerte aan, dan nemen we contact met je op.</p>
+    </div>
+    <div>
+      {faq.map((f, i) => (
+        <details class="dkzp-vraag" open={i === 0}>
+          <summary>{f.q}<span aria-hidden="true">+</span></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="dk-wrap">
+    <div class="dkzp-cta">
+      <div>
+        <h2 class="dkzp-h2 is-licht">Klaar voor je<br />eigen stroom?</h2>
+        <p>Stel je set samen of vraag direct een offerte aan.</p>
+      </div>
+      <div class="dkzp-knoppen">
+        <a class="dk-btn dk-btn--white" href="/zonnepanelen/samenstellen/">Stel je set samen</a>
+        <a class="dk-btn dk-btn--red" href="/offerte/?dienst=Zonnepanelen">Vraag offerte aan</a>
+      </div>
+    </div>
+  </section>
+</main>
+<DkFooter />
+
+<style is:global>
+  .dkzp { background: var(--dk-bg); color: var(--dk-navy); padding-bottom: 96px; }
+  .dkzp-h2 { font-size: 56px; line-height: .95; font-weight: 900; font-stretch: 72%; text-transform: uppercase; margin: 8px 0 36px !important; }
+  .dkzp-h2.is-licht { color: #fff; }
+  .dkzp-h2 span { color: #FFD36B; }
+  .dkzp-sec { padding-top: 96px; }
+  .dkzp-knoppen { display: flex; gap: 12px; flex-wrap: wrap; }
+  .dkzp-knoppen .dk-btn { font-size: 17px; padding: 16px 30px; }
+
+  .dkzp-hero { position: relative; overflow: hidden; background: var(--dk-deep); color: #fff; }
+  .dkzp-hero__gloed { position: absolute; right: 4%; top: 40px; width: 760px; height: 560px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,211,107,.24), rgba(255,211,107,0) 65%); pointer-events: none; }
+  .dkzp-hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 56px; padding-bottom: 96px; }
+  .dkzp-h1 { margin-top: 10px !important; font-size: 92px; line-height: .88; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
+  .dkzp-h1 span { color: #FFD36B; }
+  .dkzp-lead { margin-top: 22px !important; font-size: 19px; line-height: 1.55; color: var(--dk-soft); max-width: 520px; }
+  .dkzp-hero .dkzp-knoppen { margin-top: 30px; }
+  .dkzp-usps { list-style: none; margin: 30px 0 0; padding: 0; display: flex; gap: 22px; color: var(--dk-soft); font-size: 14px; font-weight: 600; }
+  .dkzp-huis { position: relative; height: 420px; }
+  .dkzp-huis__gevel { position: absolute; left: 40px; top: 70px; width: 216px; height: 190px; background: #CFC6BA; clip-path: polygon(0 100%, 51% 100%, 100% 0); }
+  .dkzp-huis__dak { position: absolute; left: 150px; top: 70px; width: 380px; height: 190px; transform: skewX(-30deg); transform-origin: bottom left; background-color: #7E4636; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 18px); }
+  .dkzp-huis__dak > div { position: absolute; inset: 16px 20px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .dkzp-huis__dak span { height: 48px; background-color: #0F1424; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; box-shadow: 0 0 0 1px #3A4560; }
+  .dkzp-huis__zij { position: absolute; left: 40px; top: 260px; width: 110px; height: 120px; background: #D9D2C8; }
+  .dkzp-huis__muur { position: absolute; left: 150px; top: 260px; width: 380px; height: 120px; background: #F7F3EE; display: flex; align-items: center; justify-content: space-around; }
+  .dkzp-huis__muur i { width: 70px; height: 56px; background: #9DB4CC; border: 4px solid #fff; }
+  .dkzp-huis__muur b { width: 52px; height: 96px; align-self: flex-end; background: var(--dk-navy); }
+  .dkzp-huis__tag { position: absolute; right: 0; top: 20px; background: #fff; color: var(--dk-navy); border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .dkzp-huis__tag.is-groen { right: auto; top: auto; left: 0; bottom: 0; background: var(--dk-green); color: #fff; box-shadow: none; }
+
+  .dkzp-salder { background: #FFF6DC; border-bottom: 1px solid #F1E2B0; }
+  .dkzp-salder__in { display: flex; gap: 28px; align-items: center; padding-top: 28px; padding-bottom: 28px; }
+  .dkzp-salder__datum { flex: none; background: #B88400; color: #fff; font-weight: 900; font-stretch: 80%; text-transform: uppercase; font-size: 20px; border-radius: 12px; padding: 12px 18px; }
+  .dkzp-salder p { font-size: 17px; line-height: 1.5; }
+
+  .dkzp-drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .dkzp-vier { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .dkzp-kaart { background: #fff; border: 1px solid var(--dk-line); border-radius: 20px; padding: 30px; }
+  .dkzp-kaart h3 { margin: 18px 0 8px !important; font-size: 22px; font-weight: 800; }
+  .dkzp-kaart p { font-size: 16px; line-height: 1.55; color: var(--dk-muted); }
+  .dkzp-kaart.is-donker { background: var(--dk-navy); border-color: var(--dk-navy); color: #fff; }
+  .dkzp-kaart.is-donker p { color: var(--dk-soft); }
+  .dkzp-kaart.is-donker a { display: inline-block; margin-top: 14px; color: var(--dk-pink); font-weight: 800; }
+
+  .dkzp-flow { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1.3fr; align-items: stretch; gap: 8px; }
+  .dkzp-flow .dkzp-kaart { padding: 26px; }
+  .dkzp-flow .dkzp-kaart h3 { margin-top: 14px !important; font-size: 21px; }
+  .dkzp-flow .dkzp-kaart p { font-size: 15px; }
+  .dkzp-pijl { align-self: center; text-align: center; font-size: 28px; color: var(--dk-grey); }
+  .dkzp-flow__drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .dkzp-flow__drie p { margin-top: 12px !important; font-size: 14px !important; }
+  .dkzp-tag { display: inline-block; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; }
+  .dkzp-tag.is-zon { background: #FFD36B; border-color: #FFD36B; }
+  .dkzp-tag.is-rood { background: var(--dk-red); border-color: var(--dk-red); color: #fff; }
+  .dkzp-tag.is-groen { background: var(--dk-green); border-color: var(--dk-green); }
+  .dkzp-tag.is-leeg { border-style: dashed; }
+
+  .dkzp-teaser { margin-top: 96px; position: relative; overflow: hidden; background: var(--dk-deep); border-radius: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 520px; align-items: center; }
+  .dkzp-teaser__gloed { position: absolute; right: 40px; top: -120px; width: 560px; height: 460px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,211,107,.22), rgba(255,211,107,0) 65%); pointer-events: none; }
+  .dkzp-teaser__tekst { position: relative; padding: 56px; color: #fff; }
+  .dkzp-teaser__tekst .dkzp-h2 { margin-bottom: 14px !important; }
+  .dkzp-teaser__tekst p { margin-bottom: 26px !important; font-size: 17px; line-height: 1.55; color: var(--dk-soft); max-width: 460px; }
+  .dkzp-teaser__mock { position: relative; margin: 40px 56px 40px 0; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px 22px; color: #fff; }
+  .dkzp-teaser__top { display: flex; justify-content: space-between; align-items: baseline; }
+  .dkzp-teaser__top span, .dkzp-teaser__duo span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-grey); }
+  .dkzp-teaser__top strong { font-size: 38px; font-weight: 900; font-stretch: 75%; }
+  .dkzp-teaser__balk { height: 6px; border-radius: 3px; background: #fff; margin: 10px 0; position: relative; }
+  .dkzp-teaser__balk i { position: absolute; left: 0; top: 0; height: 6px; width: 31%; background: var(--dk-red); border-radius: 3px; }
+  .dkzp-teaser__balk b { position: absolute; left: 31%; top: -6px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--dk-red); }
+  .dkzp-teaser__duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .dkzp-teaser__duo > div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px; }
+  .dkzp-teaser__duo strong { display: block; font-size: 18px; font-weight: 800; }
+  .dkzp-teaser__duo .is-groen { background: rgba(30,158,106,.18); }
+  .dkzp-teaser__duo .is-groen span, .dkzp-teaser__duo .is-groen strong { color: var(--dk-green-l); }
+
+  .dkzp-merk { padding: 26px; }
+  .dkzp-merk__cat { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-muted); }
+  .dkzp-merk h3 { margin: 8px 0 !important; font-size: 26px; font-weight: 900; font-stretch: 80%; }
+  .dkzp-merk p { font-size: 15px; }
+
+  .dkzp-stappen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .dkzp-stappen li { border-top: 4px solid var(--dk-navy); padding-top: 18px; }
+  .dkzp-stappen span { font-size: 44px; font-weight: 900; font-stretch: 75%; }
+  .dkzp-stappen h3 { margin: 6px 0 !important; font-size: 20px; font-weight: 800; }
+  .dkzp-stappen p { font-size: 15px; line-height: 1.5; color: var(--dk-muted); }
+  .dkzp-stappen .is-rood { border-color: var(--dk-red); } .dkzp-stappen .is-rood span { color: var(--dk-red); }
+  .dkzp-stappen .is-groen { border-color: var(--dk-green); } .dkzp-stappen .is-groen span { color: var(--dk-green); }
+
+  .dkzp-cases { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+  .dkzp-case { background: #fff; border: 1px solid var(--dk-line); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+  .dkzp-case > img { width: 100%; height: 300px; object-fit: cover; }
+  .dkzp-case--groot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dkzp-case--groot > img { height: 100%; min-height: 440px; }
+  .dkzp-case__tekst { padding: 28px 30px; display: flex; flex-direction: column; gap: 12px; }
+  .dkzp-case h3 { font-size: 27px; line-height: 1.05; font-weight: 900; font-stretch: 80%; text-transform: uppercase; }
+  .dkzp-case p { font-size: 15px; line-height: 1.55; color: var(--dk-muted); }
+  .dkzp-case__klein { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-top: auto; }
+
+  .dkzp-faq { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 60px; }
+  .dkzp-faq .dkzp-h2 { margin-bottom: 14px !important; }
+  .dkzp-faq__intro { font-size: 16px; line-height: 1.55; color: var(--dk-muted); }
+  .dkzp-vraag { border-bottom: 1px solid var(--dk-line); }
+  .dkzp-vraag summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font-size: 19px; font-weight: 800; }
+  .dkzp-vraag summary::-webkit-details-marker { display: none; }
+  .dkzp-vraag summary span { flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; background: #fff; border: 1px solid var(--dk-line); }
+  .dkzp-vraag[open] summary span { background: var(--dk-red); border-color: var(--dk-red); color: #fff; transform: rotate(45deg); }
+  .dkzp-vraag p { padding-bottom: 22px; font-size: 16px; line-height: 1.6; color: var(--dk-muted); max-width: 680px; }
+
+  .dkzp-cta { margin-top: 96px; background: linear-gradient(115deg, var(--dk-red-dark) 0%, var(--dk-navy) 70%); border-radius: 28px; padding: 60px 64px; display: flex; justify-content: space-between; align-items: center; gap: 40px; color: #fff; }
+  .dkzp-cta .dkzp-h2 { margin: 0 !important; font-size: 60px; }
+  .dkzp-cta p { margin-top: 14px !important; font-size: 18px; color: var(--dk-line); }
+
+  .dkzp-bat { margin-top: 96px; position: relative; overflow: hidden; background: var(--dk-navy); border-radius: 28px; padding: 56px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; color: #fff; }
+  .dkzp-bat__gloed { position: absolute; left: -120px; bottom: -200px; width: 620px; height: 480px; border-radius: 50%; background: radial-gradient(ellipse, rgba(30,158,106,.28), rgba(30,158,106,0) 65%); pointer-events: none; }
+  .dkzp-bat__tekst { position: relative; }
+  .dkzp-bat__tekst .dkzp-h2 { margin-bottom: 18px !important; }
+  .dkzp-bat__tekst .dkzp-h2 span { color: var(--dk-green-l); }
+  .dkzp-bat__tekst > p { font-size: 17px; line-height: 1.6; color: var(--dk-soft); max-width: 560px; }
+  .dkzp-bat__lijst { list-style: none; margin: 24px 0 30px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .dkzp-bat__lijst li { position: relative; padding-left: 30px; font-size: 15px; line-height: 1.5; color: var(--dk-soft); }
+  .dkzp-bat__lijst li::before { content: ''; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--dk-green); box-shadow: inset 0 0 0 5px var(--dk-navy); border: 2px solid var(--dk-green); }
+  .dkzp-bat__lijst b { color: #fff; }
+  .dkzp-bat__rechts { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto auto; gap: 14px; align-content: start; }
+  .dkzp-dag { grid-column: 1; display: flex; flex-direction: column; gap: 14px; }
+  .dkzp-dag__kaart { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px; }
+  .dkzp-dag__tijd { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .dkzp-dag__tijd.is-dag { color: #FFD36B; } .dkzp-dag__tijd.is-avond { color: #9DB4CC; }
+  .dkzp-dag__flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 10px; }
+  .dkzp-dag__flow i { font-style: normal; color: var(--dk-grey); }
+  .dkzp-dag__flow .dkzp-tag.is-zon { color: var(--dk-navy); }
+  .dkzp-dag__kaart p { font-size: 14px; line-height: 1.5; color: var(--dk-soft); }
+  .dkzp-bat__foto { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .dkzp-bat__foto img { width: 100%; height: 100%; min-height: 380px; object-fit: cover; border-radius: 18px; }
+  .dkzp-bat__foto figcaption { margin-top: 8px; font-size: 12px; color: var(--dk-grey); }
+  .dkzp-bat__merken { grid-column: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dkzp-bat__merken > div { background: #fff; color: var(--dk-navy); border-radius: 16px; padding: 16px 18px; }
+  .dkzp-bat__merken strong { display: block; font-size: 22px; font-weight: 900; font-stretch: 80%; margin-top: 4px; }
+  .dkzp-bat__merken small { display: block; font-size: 13px; color: var(--dk-muted); margin-top: 2px; }
+
+  @media (max-width: 1240px) {
+    .dkzp-bat { grid-template-columns: minmax(0, 1fr); padding: 48px; }
+    .dkzp-h1 { font-size: 78px; }
+    .dkzp-huis { transform: scale(.85); transform-origin: left center; }
+    .dkzp-vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dkzp-teaser { grid-template-columns: minmax(0, 1fr) 420px; }
+    .dkzp-faq { grid-template-columns: 340px minmax(0, 1fr); gap: 40px; }
+  }
+</style>

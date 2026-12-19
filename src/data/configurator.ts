@@ -47,7 +47,81 @@ export interface ConfigModel {
   waarom: Waarom[];
   inbegrepen: Fact[];
   faq: FaqItem[];
+  /** optioneel (desktop): extra productfoto's, bijv. de unit zonder front */
+  galerij?: Foto[];
+  /** optioneel (desktop): brede sfeerfoto onder 'Waarom' */
+  sfeer?: Foto & { caption?: string };
+  /** optioneel (desktop): 'Zo is hij opgebouwd', explodeview met genummerde onderdelen (x/y in % van de foto) */
+  /** optioneel (desktop): sectie over de app van het merk */
+  app?: AppInfo;
+  /** optioneel (desktop): uitgelichte kenmerken, afwisselend foto en tekst */
+  uitgelicht?: { img: string; alt: string; kicker: string; titel: string; tekst: string; punten: string[] }[];
+  /** desktop: geen decibelschaal tonen (bijv. als alleen geluidsvermogen bekend is) */
+  geenGeluidsschaal?: boolean;
+  /** optioneel (desktop): foto bij 'Zo werkt het' */
+  montage?: Foto;
+  opbouw?: { img: string; alt: string; onderdelen: { x: number; y: number; titel: string; tekst: string }[] };
 }
+
+export interface Foto { src: string; alt: string }
+
+export interface AppBlok { titel: string; tekst: string; video?: string; poster?: string; alt?: string; label?: string }
+export interface AppInfo { naam: string; kleur?: string; lead: string; blokken: AppBlok[]; fotos?: (Foto & { caption: string })[]; overzicht: Foto; punten: string[]; noot?: string }
+
+// myVAILLANT-app (aroTHERM pro en plus). Bron: vaillant.nl. Beeld: Vaillant.
+export const vaillantApp: AppInfo = {
+  naam: 'myVAILLANT-app',
+  kleur: '#13212E',
+  lead: 'Met de myVAILLANT-app regel je de warmtepomp vanaf je telefoon. Daarvoor sluiten we hem aan op internet met de myVAILLANT connect-module.',
+  blokken: [
+    { label: 'Inzicht', titel: 'Zie je verbruik', tekst: 'Volg in de app hoeveel energie je warmtepomp gebruikt en wat hij oplevert.' },
+    { label: 'Comfort', titel: 'Temperatuur en tijden', tekst: 'Stel de temperatuur in en leg vaste tijden vast, ook als je niet thuis bent.' },
+    { label: 'Service', titel: 'Wij kijken mee', tekst: 'Met jouw toestemming kijken wij via myVAILLANT Pro op afstand mee. Zo lossen we veel vragen op zonder langs te komen.' },
+  ],
+  overzicht: { src: '/img/vaillant-myvaillant-app.webp', alt: 'De myVAILLANT-app op een telefoon met de ingestelde temperatuur van 21 graden' },
+  punten: [
+    'Verwarming, warm water en verbruik in één app',
+    'Voor iPhone (App Store) en Android (Google Play)',
+    'myVAILLANT connect-module voor de internetverbinding',
+  ],
+  noot: 'De myVAILLANT connect-module zit standaard bij de uniTOWER. Bij andere opstellingen nemen we hem mee in je offerte.',
+};
+
+// Weheat-app (geldt voor alle Weheat-modellen). Beeld: Weheat.
+export const weheatApp: AppInfo = {
+  naam: 'Weheat-app',
+  lead: 'Je bedient en volgt je warmtepomp via de Weheat-app. Dankzij de eigen 4G-verbinding werkt dat ook als je wifi de tuin niet haalt.',
+  blokken: [
+    {
+      label: 'Warm water',
+      titel: 'Warm water boost',
+      tekst: 'Logés of een paar lange douches achter elkaar? Met de boost warmt je warmtepomp het boilervat direct op. Je kiest 30, 60, 90 of 120 minuten en stopt de boost wanneer je wilt.',
+      video: '/video/weheat-app-boost.mp4',
+      poster: '/img/weheat-app-boost-poster.webp',
+      alt: 'Weheat-app: warm water boost instellen voor 30 minuten tot 2 uur',
+    },
+    {
+      label: 'Warm water',
+      titel: "Handmatige schema's",
+      tekst: 'Bepaal zelf wanneer en hoe warm je water wordt verwarmd, per dag in tijdblokken. Ook het moment van de legionella-check plan je zelf, die zie je terug in je schema.',
+      video: '/video/weheat-app-schema.mp4',
+      poster: '/img/weheat-app-schema-poster.webp',
+      alt: "Weheat-app: handmatig warmwaterschema per dag met tijdblokken",
+    },
+  ],
+  fotos: [
+    { src: '/img/weheat-app-bank.webp', alt: 'Vrouw op de bank met haar telefoon in de hand', caption: 'Even de temperatuur aanpassen vanaf de bank.' },
+    { src: '/img/weheat-app-tafel.webp', alt: 'Vader met telefoon aan tafel naast zijn tekenende zoon', caption: 'Zien wat je warmtepomp doet, zonder op te staan.' },
+    { src: '/img/weheat-app-hand.webp', alt: 'Startscherm van de Weheat-app op een telefoon', caption: 'Warmtepomp en cv-ketel samen in één overzicht.' },
+  ],
+  overzicht: { src: '/img/weheat-app-schermen.webp', alt: 'Drie schermen van de Weheat-app: startscherm, warm water en warm water boost' },
+  punten: [
+    'Eigen 4G-verbinding, los van je wifi',
+    'Warm water en centrale verwarming elk op een eigen plek',
+    'Voor iPhone (App Store) en Android (Google Play)',
+  ],
+  noot: 'De warmwaterfuncties gelden bij all-electric met boilervat. Bij hybride levert je cv-ketel het tapwater.',
+};
 
 // ---- Gedeelde onderdelen ----
 export const boilers: Boiler[] = [
@@ -89,6 +163,24 @@ const madoka: NonNullable<ConfigModel['bediening']> = {
 // ---- Modellen ----
 export const configurators: Record<string, ConfigModel> = {
   sparrow: {
+    app: weheatApp,
+    // Foto's van Weheat; leg ze in public/img/ onder deze namen, dan verschijnen ze vanzelf op desktop.
+    galerij: [
+      { src: '/img/weheat-sparrow-tuin.webp', alt: 'Weheat Sparrow P60 met koperen front tegen een houten schuur in de tuin' },
+      { src: '/img/weheat-familie.webp', alt: 'De Weheat-lijn op een rij, met in het midden de Sparrow in koper' },
+    ],
+    sfeer: { src: '/img/weheat-sparrow-raam.webp', alt: 'Man binnen op de bank, buiten door het raam de Weheat Sparrow P60 in koper', caption: 'Binnen merk je er niets van. Buiten staat de Sparrow netjes tegen de schuur.' },
+    opbouw: {
+      img: '/img/weheat-sparrow-explodeview.webp',
+      alt: 'Explodeview van de Weheat Sparrow P60 met de losse onderdelen',
+      onderdelen: [
+        { x: 33, y: 26, titel: 'Designfront', tekst: 'De metalen voorkant in koper, grijs of groen. Dit is wat je van de Sparrow ziet aan je gevel.' },
+        { x: 52, y: 19, titel: 'Slimme besturing met 4G', tekst: 'Een eigen 4G-verbinding, los van je wifi. Zo krijgt hij updates en bedien je hem via de app.' },
+        { x: 79, y: 37, titel: 'EPP-behuizing', tekst: 'Licht en isolerend schuimmateriaal dat geluid en trillingen dempt. Daardoor is de Sparrow zo stil.' },
+        { x: 40, y: 60, titel: 'Ventilator', tekst: 'Een grote ventilator die rustig draait: veel lucht verplaatsen met weinig geluid.' },
+        { x: 69, y: 57, titel: 'Propaan-circuit (R290)', tekst: 'Het koelcircuit werkt met propaan, een natuurlijk koudemiddel met een zeer lage klimaatimpact.' },
+      ],
+    },
     slug: 'sparrow',
     name: 'Weheat Sparrow P60',
     short: 'Sparrow P60',
@@ -104,8 +196,9 @@ export const configurators: Record<string, ConfigModel> = {
     ],
     uitvoeringen: [hybride(5722), allElectric(9450)],
     kleuren: [
-      { id: 'grijs', name: 'Grijs', hex: '#6B7280', note: 'Tijdloos modern', img: '/img/weheat-sparrow-grijs.webp' },
       { id: 'koper', name: 'Koper', hex: '#B87333', note: 'Warme uitstraling', img: '/img/weheat-sparrow-koper.webp' },
+      { id: 'grijs', name: 'Grijs', hex: '#6B7280', note: 'Tijdloos modern', img: '/img/weheat-sparrow-grijs.webp' },
+      { id: 'groen', name: 'Groen', hex: '#5F7A57', note: 'Natuurlijke uitstraling', img: '/img/weheat-sparrow-groen.webp' },
     ],
     boilers,
     defaultBoiler: '200',
@@ -155,6 +248,10 @@ export const configurators: Record<string, ConfigModel> = {
   },
 
   flint: {
+    app: weheatApp,
+    galerij: [{ src: '/img/weheat-flint-gevel.webp', alt: 'Weheat Flint P40 buiten tegen een stenen muur' }],
+    sfeer: { src: '/img/weheat-flint-buiten.webp', alt: 'Kind met loopfiets langs een Weheat Flint P40 in de tuin', caption: 'De Flint in de tuin: compact, strak en stil.' },
+    montage: { src: '/img/weheat-flint-monteur.webp', alt: 'Monteur bij een Weheat Flint P40' },
     slug: 'flint',
     name: 'Weheat Flint P40',
     short: 'Flint P40',
@@ -218,6 +315,25 @@ export const configurators: Record<string, ConfigModel> = {
   },
 
   blackbird: {
+    app: weheatApp,
+    galerij: [
+      { src: '/img/weheat-blackbird-dak.webp', alt: 'Weheat Blackbird P80 op een plat dak, gezien vanaf de oprit' },
+      { src: '/img/weheat-blackbird-duo.webp', alt: 'Twee Weheat Blackbird-units naast elkaar op een plat dak' },
+      { src: '/img/weheat-blackbird-kraan.webp', alt: 'Weheat Blackbird wordt met een kraan op het dak gehesen' },
+    ],
+    sfeer: { src: '/img/weheat-blackbird-carport.webp', alt: 'Weheat Blackbird P80 op het platte dak van een carport', caption: 'De Blackbird op een plat dak: uit de tuin en uit het zicht.' },
+    montage: { src: '/img/weheat-blackbird-monteur.webp', alt: 'Monteur bij een Weheat Blackbird op een plat dak' },
+    opbouw: {
+      img: '/img/weheat-blackbird-explodeview.webp',
+      alt: 'Explodeview van de Weheat Blackbird P80 met de losse onderdelen',
+      onderdelen: [
+        { x: 27, y: 15, titel: 'Luchtkap', tekst: 'De gebogen kap boven de ventilator voert de uitgeblazen lucht naar boven af.' },
+        { x: 74, y: 30, titel: 'Slimme besturing met 4G', tekst: 'Een eigen 4G-verbinding, los van je wifi. Zo krijgt hij updates en bedien je hem via de app.' },
+        { x: 69, y: 43, titel: 'Propaan-circuit (R290)', tekst: 'Het koelcircuit werkt met propaan, een natuurlijk koudemiddel met een zeer lage klimaatimpact.' },
+        { x: 41, y: 51, titel: 'Ventilator', tekst: 'Een grote, liggende ventilator die rustig draait: veel lucht met weinig geluid.' },
+        { x: 25, y: 68, titel: 'EPP-behuizing', tekst: 'Licht en isolerend schuimmateriaal dat geluid en trillingen dempt.' },
+      ],
+    },
     slug: 'blackbird',
     name: 'Weheat Blackbird P80',
     short: 'Blackbird P80',
@@ -277,6 +393,8 @@ export const configurators: Record<string, ConfigModel> = {
   },
 
   swift: {
+    app: weheatApp,
+    sfeer: { src: '/img/weheat-familie.webp', alt: 'De Weheat-lijn: warmtepompen en boilervaten naast elkaar', caption: 'De Weheat-lijn op een rij.' },
     slug: 'swift',
     name: 'Weheat Swift',
     short: 'Swift',
@@ -603,6 +721,7 @@ export const configurators: Record<string, ConfigModel> = {
   // Prijzen (Tycho, okt 2026): aroTHERM pro v.a. € 5.329 hybride, all-electric + € 1.855; aroTHERM plus 8% lager.
   // Grotere vermogens = hypothese (marktstappen), later herzien.
   'arotherm-plus': {
+    app: vaillantApp,
     slug: 'arotherm-plus',
     name: 'Vaillant aroTHERM plus',
     short: 'aroTHERM plus',
@@ -625,8 +744,11 @@ export const configurators: Record<string, ConfigModel> = {
       { id: '125', label: 'VWL 125', sub: '10,1 kW bij -7 °C · 400 V · 1.480 mm hoog', prijs: { hybride: 7195, 'all-electric': 8900 } },
     ],
     defaultVermogen: '35',
-    kleuren: [{ id: 'antraciet', name: 'Antraciet', hex: '#3A3F44', img: '/img/vaillant-arotherm-plus.webp' }],
-    kleurNote: 'De aroTHERM plus is alleen leverbaar in antraciet. Optioneel met designplint.',
+    kleuren: [
+      { id: 'antraciet', name: 'Antraciet', hex: '#3A3F44', img: '/img/vaillant-arotherm-plus.webp' },
+      { id: 'wit', name: 'Wit', hex: '#ECEDEA', img: '/img/vaillant-arotherm-plus-wit.webp' },
+    ],
+    kleurNote: 'Leverbaar in antraciet en wit. Optioneel met designplint.',
     boilers: boilers.map((b) => ({ ...b, price: b.price == null ? null : Math.round(b.price * 0.92) })), // 8% lager, zoals de rest van de aroTHERM plus
     defaultBoiler: '200',
     specs: [
@@ -650,12 +772,30 @@ export const configurators: Record<string, ConfigModel> = {
     faq: [
       { q: 'Welk vermogen heb ik nodig?', a: 'Dat hangt af van je woning, isolatie en gasverbruik. Doe de besparingscheck voor een eerste indicatie; het exacte vermogen berekenen we tijdens de installatiecheck.' },
       { q: 'Kan de aroTHERM plus hybride met mijn cv-ketel?', a: 'Ja. Hij kan samenwerken met je bestaande cv-ketel, of volledig gasvrij met een boilervat.' },
-      { q: 'Is de aroTHERM plus in andere kleuren leverbaar?', a: 'Nee, Vaillant levert de aroTHERM plus in antraciet. Zoek je een compactere instap, kijk dan naar de aroTHERM pro.' },
+      { q: 'Is de aroTHERM plus in andere kleuren leverbaar?', a: 'Ja, de aroTHERM plus is leverbaar in antraciet en in wit. Je kiest de kleur hierboven in de configurator.' },
       { q: 'Hoeveel ISDE-subsidie ontvang ik?', a: 'Het ISDE-bedrag hangt af van het vermogen: tot € 3.925 (indicatief, zie de actuele RVO-lijst). We helpen je met de aanvraag.' },
     ],
   },
 
   'arotherm-pro': {
+    app: vaillantApp,
+    geenGeluidsschaal: true,
+    galerij: [{ src: '/img/vaillant-arotherm-pro-raam.webp', alt: 'Vaillant aroTHERM pro in antraciet onder een raam, voor een haag' }],
+    sfeer: { src: '/img/vaillant-arotherm-pro-voortuin.webp', alt: 'Man met racefiets voor een wit huis, met de aroTHERM pro in de voortuin', caption: 'Ook in de voortuin: compact en strak in antraciet.' },
+    uitgelicht: [
+      {
+        img: '/img/vaillant-arotherm-pro-raam.webp', alt: 'Vaillant aroTHERM pro onder een raam, naast een haag',
+        kicker: 'Plaatsing', titel: 'Past ook onder het raam',
+        tekst: 'De aroTHERM pro neemt ongeveer een halve vierkante meter in. Dankzij de Flexible Space Function mag hij direct naast deuren, ramen, stopcontacten en buitenlampen staan. Bij eerdere warmtepompen met R290 was daar meer ruimte voor nodig.',
+        punten: ['Ongeveer 0,5 m² vloeroppervlak', '75 cm hoog (VWL 55 en 75)', 'Eén ventilator, strak in antraciet'],
+      },
+      {
+        img: '/img/vaillant-arotherm-pro-tuin.webp', alt: 'Lachende man in de tuin naast een Vaillant-warmtepomp',
+        kicker: 'Ook voor bestaande huizen', titel: 'Warm genoeg voor radiatoren',
+        tekst: 'De aroTHERM pro levert tot 70 °C aanvoertemperatuur zonder elektrische bijverwarming. Daardoor werkt hij met vloerverwarming, en ook met de radiatoren in een bestaande woning.',
+        punten: ['Tot 70 °C aanvoer', 'Werkt tot −25 °C buitentemperatuur', 'SCOP tot 5,0 bij 35 °C (VWL 55)'],
+      },
+    ],
     slug: 'arotherm-pro',
     name: 'Vaillant aroTHERM pro',
     short: 'aroTHERM pro',
@@ -676,31 +816,43 @@ export const configurators: Record<string, ConfigModel> = {
       { id: '115', label: 'VWL 115', sub: '10,5 kW bij -7 °C · 230 of 400 V · 1.103 mm hoog', prijs: { hybride: 7295, 'all-electric': 9150 } },
     ],
     defaultVermogen: '55',
-    kleuren: [{ id: 'antraciet', name: 'Antraciet', hex: '#3A3F44', img: '/img/vaillant-arotherm-plus.webp' }],
-    kleurNote: 'De aroTHERM pro is alleen leverbaar in antraciet.',
+    kleuren: [
+      { id: 'antraciet', name: 'Antraciet', hex: '#3A3F44', img: '/img/vaillant-arotherm-plus.webp' },
+      { id: 'wit', name: 'Wit', hex: '#ECEDEA', img: '/img/vaillant-arotherm-plus-wit.webp' },
+    ],
+    kleurNote: 'Leverbaar in antraciet en wit.',
     boilers,
     defaultBoiler: '200',
     specs: [
       { value: 'VWL 55, 75 en 115 (5–11 kW)', label: 'Vermogens' },
-      { value: '4,81–4,94', label: 'SCOP bij 35 °C' },
+      { value: '4,87–5,01', label: 'SCOP bij 35 °C' },
       { value: 'A+++', label: 'Energielabel verwarmen (35 °C)' },
+      { value: 'A++', label: 'Energielabel verwarmen (55 °C)' },
       { value: 'Tot 70 °C', label: 'Aanvoertemperatuur' },
       { value: 'Tot -25 °C', label: 'Werkt bij buitentemperatuur' },
       { value: 'R290 (GWP 0,02)', label: 'Koudemiddel' },
-      { value: 'Ja, optioneel', label: 'Koelen' },
-      { value: '750 × 1.104 × 454 mm, 85 kg (VWL 55)', label: 'Afmetingen (h × b × d)' },
+      { value: 'Ja (VWL 55 en 75)', label: 'Koelen' },
+      { value: '48–55 dB(A) (fluistermodus, A-7/W35)', label: 'Geluidsvermogen buitendeel' },
+      { value: '750 × 1.104 × 454 mm, 84 kg (VWL 55)', label: 'Afmetingen (h × b × d)' },
+      { value: '1.103 × 1.169 × 454 mm, 137 kg', label: 'Afmetingen VWL 115' },
+      { value: '230 V (VWL 55, 75) · 400 V (VWL 115)', label: 'Aansluiting' },
+      { value: 'myVAILLANT connect', label: 'Internetmodule (voor de app)' },
       { value: '2 jaar + 3 jaar extra bij registratie', label: 'Garantie' },
     ],
     waarom: [
       { title: 'Compact en betaalbaar', text: 'Een monoblock met een klein buitendeel (ongeveer 0,5 m²), en de voordeligste instap in de Vaillant-lijn.' },
       { title: 'Ook voor radiatoren', text: 'Met aanvoertemperaturen tot 70 °C werkt hij ook in bestaande woningen met gewone radiatoren.' },
       { title: 'Plaatsen dicht bij huis', text: 'Dankzij de Flexible Space Function mag hij vlak naast deuren, ramen en stopcontacten staan, ondanks het R290-koudemiddel.' },
+      { title: 'Tot 5 jaar garantie', text: 'Standaard 2 jaar garantie. Registreer je hem online, dan komt daar gratis 3 jaar bij.' },
     ],
     inbegrepen,
     faq: [
-      { q: 'Wat is het verschil met de aroTHERM plus?', a: 'Beide zijn monoblocks met R290 in antraciet. De plus is stiller, gaat tot 75 °C en heeft meer vermogens. De pro is compacter en voordeliger, tot 70 °C.' },
+      { q: 'Wat is het verschil met de aroTHERM plus?', a: 'Beide zijn monoblocks met R290, leverbaar in antraciet of wit. De plus is stiller, gaat tot 75 °C en heeft meer vermogens. De pro is compacter en voordeliger, tot 70 °C.' },
       { q: 'Welk vermogen heb ik nodig?', a: 'Doe de besparingscheck voor een eerste indicatie. Het exacte vermogen berekenen we tijdens de installatiecheck.' },
       { q: 'Hoeveel ISDE-subsidie ontvang ik?', a: 'Het ISDE-bedrag hangt af van het vermogen: tot € 3.700 (indicatief, zie de actuele RVO-lijst). We helpen je met de aanvraag.' },
+      { q: 'Kan ik hem met mijn telefoon bedienen?', a: 'Ja, met de myVAILLANT-app. Daarvoor is de myVAILLANT connect-internetmodule nodig. Die nemen we mee in je offerte als hij niet al bij je opstelling zit.' },
+      { q: 'Hoe dicht mag hij bij ramen en deuren staan?', a: 'Dankzij de Flexible Space Function mag de aroTHERM pro direct naast deuren, ramen, kelderschachten en stopcontacten staan. De precieze plek bepalen we samen bij de installatiecheck.' },
+      { q: 'Heb ik een buffervat nodig?', a: 'In veel gevallen niet. Of het in jouw situatie nodig is, bekijken we bij de installatiecheck.' },
     ],
   },
 

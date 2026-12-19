@@ -1,5 +1,5 @@
 ---
-// Desktopontwerp /lt-verwarming/ (vanaf 1024 px). Mobiel blijft DienstPagina.
+// Desktopversie (≥ 1024 px) van /lt-verwarming/. Mobiel blijft DienstPagina (zie Base.astro: slot "desktop").
 // Opbouw (gekozen door Tycho, 8 nov 2026):
 //   1. hero + showcase (Strada / Strada Hybrid)
 //   2. temperatuurschuif: gewone radiator vs LT-radiator
@@ -9,11 +9,11 @@
 //   6. Wat zit er in de prijs + Zo werkt het
 //   7. Vragen over LT + rode afsluiter
 // Tekst en prijzen komen uit src/data/diensten.ts (ltVerwarming). Beelden van Jaga = fabrikantbeeld.
+import '../../styles/desktop-home.css';
+import DkHeader from './DkHeader.astro';
+import DkFooter from './DkFooter.astro';
 import { site } from '../../data/site';
-import type { DienstData } from '../../data/diensten';
-
-interface Props { data: DienstData }
-const { data } = Astro.props;
+import { ltVerwarming as data } from '../../data/diensten';
 const [strada, hybrid] = data.keuze.kaarten;
 const modellen = [
   { id: 'strada', ...strada },
@@ -21,6 +21,7 @@ const modellen = [
 ];
 const offerte = data.cta.href ?? '/offerte/?dienst=LT-verwarming';
 ---
+<DkHeader />
 <div class="ltd">
 
   <!-- 1. HERO + SHOWCASE -->
@@ -243,6 +244,7 @@ const offerte = data.cta.href ?? '/offerte/?dienst=LT-verwarming';
     </div>
   </section>
 </div>
+<DkFooter />
 
 <script>
   // Showcase: Strada / Strada Hybrid
@@ -301,9 +303,8 @@ const offerte = data.cta.href ?? '/offerte/?dienst=LT-verwarming';
 </script>
 
 <style>
-  /* Alleen zichtbaar op desktop; mobiel = DienstPagina */
-  .ltd { display: none; }
-  @media (min-width: 1024px) { :global(html.desktop-ok) .ltd { display: block; } }
+  /* Zichtbaarheid regelt Base.astro (.dk-site vanaf 1024 px) */
+  .ltd { background: var(--bg); color: var(--text); }
 
   .ltd-wrap { max-width: 1264px; margin: 0 auto; padding: 0 32px; }
   .ltd h1, .ltd h2, .ltd h3 { hyphens: manual; }
@@ -454,7 +455,7 @@ const offerte = data.cta.href ?? '/offerte/?dienst=LT-verwarming';
   .ltd-faq__item summary::after { content: '+'; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); color: var(--red); font-size: 1.5rem; font-weight: 400; }
   .ltd-faq__item[open] summary::after { content: '–'; }
   .ltd-faq__item p { margin: 0; padding: 0 22px 20px; color: var(--muted); line-height: 1.6; }
-  .ltd-cta { position: sticky; top: 104px; background: var(--red); color: #fff; border-radius: 24px; padding: 36px; }
+  .ltd-cta { position: sticky; top: 112px; background: var(--red); color: #fff; border-radius: 24px; padding: 36px; }
   .ltd .ltd-cta h2 { font-size: 2.5rem; }
   .ltd-cta p { margin: 14px 0 24px; color: rgba(255,255,255,.92); }
   .ltd-cta__btns { display: grid; gap: 10px; }

@@ -10,10 +10,6 @@ const waarden = [
   { icon: '✅', t: 'Ontzorgen', d: 'Van advies tot subsidie geregeld. Wij verzorgen de ISDE-aanvraag voor je.' },
 ];
 
-const team = [
-  { naam: '[Naam]', functie: '[Functie]' },
-  { naam: '[Naam]', functie: '[Functie]' },
-];
 
 const diensten = [
   { label: 'Warmtepompen', href: '/warmtepompen/' },
@@ -30,7 +26,7 @@ const diensten = [
     lead="Installateurs uit Den Haag die verduurzamen simpel maken. Eerlijk advies, vakwerk en geen gedoe."
     crumbs={[{ label: 'Home', href: '/' }, { label: 'Over ons' }]}
   >
-    <div class="placeholder mascot">[Klimaatheld-mascotte]</div>
+    <img class="mascot" src="/img/mascotte.webp" alt="" aria-hidden="true" width="640" height="620" />
   </PageHero>
 
   <!-- ONS VERHAAL -->
@@ -72,22 +68,6 @@ const diensten = [
     </div>
   </section>
 
-  <!-- TEAM -->
-  <section class="section">
-    <div class="container">
-      <span class="label">De mensen</span>
-      <h2>Ons team</h2>
-      <div class="team">
-        {team.map((p) => (
-          <div class="card member">
-            <div class="member__avatar" role="img" aria-label="Foto volgt"></div>
-            <strong>{p.naam}</strong>
-            <span>{p.functie}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
   <!-- WAT WE DOEN -->
   <section class="section section--white">
@@ -133,7 +113,7 @@ const diensten = [
   .section--white { background: #fff; }
   .section--cta { padding-top: 0; }
 
-  .mascot { margin-top: 24px; min-height: 200px; background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.2); color: #C9CFDA; }
+  .mascot { display: block; margin: 24px auto 0; width: min(240px, 70%); height: auto; }
 
   .value__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red-soft); font-size: 1.2rem; margin-bottom: 12px; }
   .value h3 { margin-bottom: 6px; }

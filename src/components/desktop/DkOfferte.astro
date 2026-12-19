@@ -1,0 +1,683 @@
+---
+// Desktopversie van /offerte/ (≥ 1024 px). Ontwerp "A · winkelmand": links de stappen,
+// rechts een sticky bestelbon met de gekozen warmtepomp of airco (foto in de gekozen kleur,
+// keuzes, indicatieve prijs en ISDE). De keuze komt binnen via de URL (zie offerte.astro).
+// Het formulier heeft precies dezelfde veldnamen als het mobiele formulier (Netlify-form "offerte").
+import DkHeader from './DkHeader.astro';
+import DkFooter from './DkFooter.astro';
+import { configurators } from '../../data/configurator';
+import { warmtepompen, fotoCrop } from '../../data/warmtepompen';
+import { aircos } from '../../data/aircos';
+
+interface Opt { v: string; t: string; icon: string }
+interface Props { diensten: Opt[]; bouwjaren: string[]; woningtypes: string[]; verwarming: string[]; wanneer: string[] }
+const { diensten, bouwjaren, woningtypes, verwarming, wanneer } = Astro.props;
+
+// ---- Compacte productdata voor de bestelbon (alleen wat de browser nodig heeft) ----
+const map = <T, R>(xs: T[], key: (x: T) => string, val: (x: T) => R) => Object.fromEntries(xs.map((x) => [key(x), val(x)]));
+
+const wp: Record<string, unknown> = {};
+for (const w of warmtepompen) {
+  const c = configurators[w.slug];
+  wp[w.slug] = {
+    naam: w.name,
+    sub: c ? c.quickFacts.map((f) => f.value).join(' · ') : w.tag,
+    img: c?.img || (w.photo ? w.img : ''),
+    href: w.page || '/warmtepompen/',
+    isde: w.isde,
+    from: w.from,
+    kleuren: c ? map(c.kleuren, (k) => k.id, (k) => ({ n: k.name, hex: k.hex, img: k.img || '' })) : {},
+    uitv: c ? map(c.uitvoeringen, (u) => u.id, (u) => ({ n: u.name, p: u.price, b: u.needsBoiler })) : {},
+    verm: c?.vermogens ? map(c.vermogens, (v) => v.label, (v) => v.prijs ?? {}) : null,
+    boilers: c ? map(c.boilers, (b) => b.id, (b) => ({ n: `${b.naam ? b.naam + ' · ' : ''}${b.liters} liter`, sub: b.persons, p: b.price })) : {},
+    bed: c?.bediening ? map(c.bediening.opties, (o) => o.naam, (o) => o.img) : {},
+  };
+}
+const kwT = (n: number) => n.toFixed(1).replace('.', ',');
+const ac = map(aircos, (a) => a.slug, (a) => ({
+  naam: a.naam,
+  sub: a.kenmerken.map((k) => k.value).join(' · '),
+  img: a.img || '',
+  href: `/airco/${a.slug}/`,
+  kleuren: map(a.kleuren, (k) => k.id, (k) => ({ n: k.naam, hex: k.hex, img: k.img || '', t: k.toeslag })),
+  verm: map(a.vermogens, (v) => `${kwT(v.kw)} kW`, (v) => ({ p: v.prijs, m2: v.m2 })),
+}));
+const crop = map(Object.entries(fotoCrop), ([k]) => k, ([, v]) => v);
+const dienstIcons = map(diensten, (d) => d.t, (d) => d.icon);
+
+const check = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+---
+<DkHeader />
+<main class="dko" data-dko>
+  <!-- Navy band -->
+  <section class="dko-band">
+    <div class="dko-band__in">
+      <div>
+        <span class="dk-kicker dk-kicker--light">Gratis &amp; vrijblijvend</span>
+        <h1 class="dko-h1" data-dko-title>Vraag je offerte aan</h1>
+        <p class="dko-band__lead" data-dko-lead>Binnen 1 werkdag een persoonlijk advies. Geen verkooppraatjes.</p>
+      </div>
+      <ol class="dko-route" aria-label="Waar je bent">
+        <li class="is-done" data-dko-route-config hidden><span set:html={check}></span>Samengesteld</li>
+        <li class="is-now" aria-current="step"><span>2</span>Aanvraag</li>
+        <li><span>3</span>Installatiecheck</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="dko-grid">
+    <!-- LINKS: de stappen -->
+    <form
+      class="dko-form"
+      name="offerte"
+      method="POST"
+      action="/bedankt/"
+      enctype="multipart/form-data"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      data-dko-form
+    >
+      <input type="hidden" name="form-name" value="offerte" />
+      <p class="dko-hp"><label>Niet invullen: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <input type="hidden" name="model" data-p="model" />
+      <input type="hidden" name="besparingscheck" data-p="check" />
+      <input type="hidden" name="uitvoering" data-p="uitvoering" />
+      <input type="hidden" name="vermogen" data-p="vermogen" />
+      <input type="hidden" name="kleur" data-p="kleur" />
+      <input type="hidden" name="bediening" data-p="bediening" />
+      <input type="hidden" name="boiler" data-p="boiler" />
+      <input type="hidden" name="ruimtes" data-p="ruimtes" />
+
+      <!-- Dienst (verborgen als de dienst al bekend is) -->
+      <fieldset class="dko-step" data-step="dienst">
+        <legend class="dko-sr">Dienst</legend>
+        <div class="dko-step__head">
+          <span class="dko-step__nr" data-nr></span>
+          <div class="dko-step__titles"><h2 class="dko-h2">Waarmee kunnen we helpen?</h2><p class="dko-step__sum" data-sum></p></div>
+          <button type="button" class="dko-step__edit" data-edit hidden>Wijzig</button>
+        </div>
+        <div class="dko-step__body">
+          <div class="dko-tiles">
+            {diensten.map((d) => (
+              <label class="dko-tile">
+                <input type="radio" name="dienst" value={d.t} required />
+                <span class="dko-tile__box">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={d.icon} />
+                  {d.t}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="dko-err" data-err hidden role="alert">Kies een dienst om verder te gaan.</p>
+          <div class="dko-step__nav"><button type="button" class="dk-btn dk-btn--red" data-next>Verder →</button></div>
+        </div>
+      </fieldset>
+
+      <!-- Woning -->
+      <fieldset class="dko-step" data-step="woning">
+        <legend class="dko-sr">Jouw woning</legend>
+        <div class="dko-step__head">
+          <span class="dko-step__nr" data-nr></span>
+          <div class="dko-step__titles"><h2 class="dko-h2">Jouw woning</h2><p class="dko-step__sum" data-sum data-hint="Postcode, huisnummer en type woning"></p></div>
+          <span class="dko-step__time" data-time>± 30 seconden</span>
+          <button type="button" class="dko-step__edit" data-edit hidden>Wijzig</button>
+        </div>
+        <div class="dko-step__body">
+          <div class="dko-row dko-row--addr">
+            <label class="dko-f"><span>Postcode *</span><input name="postcode" placeholder="2511 AB" autocomplete="postal-code" pattern="\s*[1-9][0-9]{3}\s?[A-Za-z]{2}\s*" required /></label>
+            <label class="dko-f"><span>Huisnummer *</span><input name="huisnummer" inputmode="numeric" placeholder="12" pattern="\s*[0-9]+\s*" required /></label>
+            <label class="dko-f"><span>Toevoeging</span><input name="toevoeging" placeholder="A" /></label>
+          </div>
+          <p class="dko-adres" data-adres hidden aria-live="polite"></p>
+          <fieldset class="dko-chips">
+            <legend>Type woning</legend>
+            <div>
+              {woningtypes.map((t) => <label class="dko-chip"><input type="radio" name="type-woning" value={t} /><span>{t}</span></label>)}
+            </div>
+          </fieldset>
+          <div class="dko-row dko-row--2">
+            <label class="dko-f"><span>Bouwjaar</span><select name="bouwjaar"><option value="">Kies een periode</option>{bouwjaren.map((b) => <option>{b}</option>)}</select></label>
+            <label class="dko-f"><span>Huidige verwarming</span><select name="huidige-verwarming"><option value="">Kies je huidige verwarming</option>{verwarming.map((b) => <option>{b}</option>)}</select></label>
+          </div>
+          <p class="dko-err" data-err hidden role="alert">Vul een geldige postcode en huisnummer in.</p>
+          <div class="dko-step__nav"><button type="button" class="dk-btn dk-btn--red" data-next>Verder naar wensen →</button></div>
+        </div>
+      </fieldset>
+
+      <!-- Wensen -->
+      <fieldset class="dko-step" data-step="wensen">
+        <legend class="dko-sr">Wanneer en wensen</legend>
+        <div class="dko-step__head">
+          <span class="dko-step__nr" data-nr></span>
+          <div class="dko-step__titles"><h2 class="dko-h2">Wanneer en wensen</h2><p class="dko-step__sum" data-sum data-hint="Startmoment, opmerkingen en eventueel een foto van je meterkast"></p></div>
+          <button type="button" class="dko-step__edit" data-edit hidden>Wijzig</button>
+        </div>
+        <div class="dko-step__body">
+          <fieldset class="dko-chips">
+            <legend>Wanneer wil je starten?</legend>
+            <div>
+              {wanneer.map((t) => <label class="dko-chip"><input type="radio" name="wanneer" value={t} /><span>{t}</span></label>)}
+            </div>
+          </fieldset>
+          <label class="dko-f"><span>Opmerkingen (optioneel)</span><textarea name="opmerkingen" rows="3" placeholder="Bijvoorbeeld: grootte van de woning, isolatie, plek voor de buitenunit…"></textarea></label>
+          <label class="dko-file">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+            <span data-file-label>Foto van je cv-ketel of meterkast toevoegen (optioneel)</span>
+            <input type="file" name="fotos" accept="image/*" />
+          </label>
+          <div class="dko-step__nav"><button type="button" class="dk-btn dk-btn--red" data-next>Verder naar gegevens →</button></div>
+        </div>
+      </fieldset>
+
+      <!-- Gegevens -->
+      <fieldset class="dko-step" data-step="gegevens">
+        <legend class="dko-sr">Jouw gegevens</legend>
+        <div class="dko-step__head">
+          <span class="dko-step__nr" data-nr></span>
+          <div class="dko-step__titles"><h2 class="dko-h2">Jouw gegevens</h2><p class="dko-step__sum" data-sum data-hint="Naam, e-mail en telefoon. Daarna versturen."></p></div>
+        </div>
+        <div class="dko-step__body">
+          <div class="dko-row dko-row--3">
+            <label class="dko-f"><span>Naam *</span><input name="naam" autocomplete="name" required /></label>
+            <label class="dko-f"><span>E-mailadres *</span><input type="email" name="email" autocomplete="email" required /></label>
+            <label class="dko-f"><span>Telefoonnummer *</span><input type="tel" name="telefoon" autocomplete="tel" required /></label>
+          </div>
+          <label class="dko-check">
+            <input type="checkbox" name="akkoord-privacy" value="ja" required />
+            <span>Ik ga akkoord met de <a href="/privacy/" target="_blank">privacyverklaring</a>. *</span>
+          </label>
+          <p class="dko-err" data-err hidden role="alert">Vul je naam, e-mailadres en telefoonnummer in en ga akkoord met de privacyverklaring.</p>
+          <div class="dko-step__nav dko-step__nav--send">
+            <span>Gratis en vrijblijvend. We bellen je binnen 1 werkdag.</span>
+            <button type="submit" class="dk-btn dk-btn--red dko-send">Verstuur aanvraag</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <ul class="dko-usp">
+        <li><span set:html={check}></span>Gratis en vrijblijvend</li>
+        <li><span set:html={check}></span>Binnen 1 werkdag contact</li>
+        <li><span set:html={check}></span>Je zit nergens aan vast</li>
+      </ul>
+    </form>
+
+    <!-- RECHTS: de bestelbon -->
+    <aside class="dko-bon" aria-label="Jouw bestelbon">
+      <div class="dko-bon__top">
+        <span class="dk-kicker">Jouw bestelbon</span>
+        <a class="dko-bon__edit" href="/warmtepompen/" data-b-edit hidden>Wijzigen</a>
+      </div>
+
+      <!-- Product -->
+      <div data-b-product hidden>
+        <div class="dko-bon__foto"><div class="dko-bon__crop" data-b-crop><img src="" alt="" data-b-img /></div></div>
+        <div class="dko-bon__body">
+          <div>
+            <h2 class="dko-bon__naam" data-b-naam></h2>
+            <p class="dko-bon__sub" data-b-sub></p>
+          </div>
+          <dl class="dko-bon__dl" data-b-dl></dl>
+          <div class="dko-bon__prijs" data-b-prijs></div>
+          <div class="dko-bon__balk" aria-hidden="true" data-b-balk hidden><span data-b-balkvul></span></div>
+          <div class="dko-bon__net" data-b-net hidden><span data-b-netlabel>Na subsidie v.a.</span><strong data-b-nettxt></strong></div>
+          <p class="dko-bon__noot" data-b-noot></p>
+        </div>
+      </div>
+
+      <!-- Alleen een dienst (of nog niets) -->
+      <div class="dko-bon__leeg" data-b-dienst>
+        <span class="dko-bon__icon"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-b-dicon><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.6 1 1.5 1 2.3h6c0-.8.4-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg></span>
+        <h2 class="dko-bon__naam" data-b-dnaam>Nog geen keuze</h2>
+        <p class="dko-bon__sub" data-b-dsub>Kies links waarmee we je kunnen helpen. Of stel eerst je warmtepomp of airco samen.</p>
+        <div class="dko-bon__links" data-b-dlinks>
+          <a href="/warmtepompen/">Warmtepomp samenstellen →</a>
+          <a href="/airco/">Airco samenstellen →</a>
+        </div>
+        <p class="dko-bon__noot">De prijs maken we op maat, na de installatiecheck bij je thuis.</p>
+      </div>
+
+      <!-- Besparingscheck -->
+      <div class="dko-bon__check" data-b-check hidden>
+        <span class="dk-kicker">Jouw besparingscheck</span>
+        <p data-b-checktxt></p>
+      </div>
+
+      <div class="dko-bon__hg">
+        <img src="/img/heatgeek-logo.png" alt="Heat Geek" width="360" height="149" loading="lazy" />
+        <p>Je systeem wordt ontworpen en ingeregeld volgens de <b>Heat Geek-methode</b>.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Wat gebeurt er hierna -->
+  <section class="dko-na" aria-labelledby="dko-na-h">
+    <span class="dk-kicker">Na je aanvraag</span>
+    <h2 id="dko-na-h" class="dko-h2 dko-h2--xl">Zo gaat het verder</h2>
+    <ol>
+      <li><span>01</span><h3>Installatiecheck</h3><p>We bellen je binnen 1 werkdag en kijken vrijblijvend bij je thuis naar leidingen, isolatie en meterkast.</p></li>
+      <li><span>02</span><h3>Plan op maat</h3><p>Een helder voorstel met warmteberekening, inclusief montage en met de ISDE-subsidie waar je recht op hebt al meegerekend.</p></li>
+      <li><span>03</span><h3>Installatie</h3><p>We plaatsen, sluiten aan en regelen in. Daarna helpen we je met de subsidieaanvraag.</p></li>
+    </ol>
+  </section>
+</main>
+<DkFooter />
+
+<script is:inline define:vars={{ wp, ac, crop, dienstIcons }}>
+(function () {
+  var root = document.querySelector('[data-dko]');
+  if (!root) return;
+  var form = root.querySelector('[data-dko-form]');
+  var $ = function (s, el) { return (el || root).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || root).querySelectorAll(s)); };
+  var eur = function (n) { return '€ ' + Math.round(n).toLocaleString('nl-NL'); };
+  var nice = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[-_]/g, ' ') : ''; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  // ---------- URL → verborgen velden ----------
+  var P = new URLSearchParams(location.search);
+  var get = function (k) { var v = P.get(k); return v ? v.trim() : ''; };
+  ['postcode', 'huisnummer', 'toevoeging'].forEach(function (k) { if (get(k)) form.elements.namedItem(k).value = get(k).toUpperCase(); });
+  $$('[data-p]', form).forEach(function (el) { var v = get(el.dataset.p); if (v) el.value = v; });
+
+  var slug = get('model').toLowerCase();
+  var isAirco = get('dienst') === 'Airco' || (!!ac[slug] && !wp[slug]);
+  var prod = slug ? (isAirco ? ac[slug] : wp[slug]) : null;
+  var dienst = get('dienst') || (slug ? (isAirco ? 'Airco' : 'Warmtepomp') : '');
+  if (dienst) {
+    var radio = form.querySelector('input[name="dienst"][value="' + dienst.replace(/"/g, '') + '"]');
+    if (radio) radio.checked = true; else dienst = '';
+  }
+
+  // ---------- Bestelbon ----------
+  var row = function (k, v, sw) { return '<dt>' + k + '</dt><dd>' + (sw ? '<i style="background:' + esc(sw) + '"></i>' : '') + esc(v) + '</dd>'; };
+  var line = function (k, v, cls) { return '<span class="' + (cls || '') + '">' + k + '</span><b class="' + (cls || '') + '">' + v + '</b>'; };
+
+  function setImg(src, alt) {
+    var img = $('[data-b-img]'), box = $('[data-b-crop]');
+    var c = crop[src];
+    img.src = src; img.alt = alt;
+    if (c) {
+      var bw = c.box[2] - c.box[0], bh = c.box[3] - c.box[1];
+      box.style.aspectRatio = bw + ' / ' + bh;
+      img.style.width = (c.w / bw * 100) + '%';
+      img.style.maxWidth = 'none';
+      img.style.marginLeft = (-c.box[0] / bw * 100) + '%';
+      img.style.marginTop = (-c.box[1] / bw * 100) + '%';
+    }
+  }
+
+  function renderProduct() {
+    if (!prod) return false;
+    var dl = '', prijs = '', total = null, isde = 0, noot = '';
+    var k = prod.kleuren[get('kleur')] || null;
+    setImg((k && k.img) || prod.img, prod.naam + (k ? ' in ' + k.n.toLowerCase() : ''));
+    if (!prod.img && !(k && k.img)) $('.dko-bon__foto').hidden = true;
+    $('[data-b-naam]').textContent = prod.naam;
+    $('[data-b-sub]').textContent = prod.sub;
+    var edit = $('[data-b-edit]'); edit.href = prod.href; edit.hidden = false;
+
+    if (!isAirco) {
+      var u = prod.uitv[get('uitvoering')] || null;
+      var vl = get('vermogen');
+      var b = u && u.b ? prod.boilers[get('boiler')] : null;
+      var base = u ? u.p : null;
+      if (u && prod.verm && vl && prod.verm[vl]) base = prod.verm[vl][get('uitvoering')] != null ? prod.verm[vl][get('uitvoering')] : null;
+      if (u) dl += row('Uitvoering', u.n); else if (get('uitvoering')) dl += row('Uitvoering', nice(get('uitvoering')));
+      if (vl) dl += row('Vermogen', vl);
+      if (k) dl += row('Kleur', k.n, k.hex);
+      if (get('bediening')) dl += row('Bediening', get('bediening'));
+      if (b) dl += row('Boilervat', b.n + ' · ' + b.sub);
+      if (u) {
+        var bp = b ? b.p : 0;
+        total = base == null || bp == null ? null : base + bp;
+        prijs += line(prod.naam.split(' ').slice(1).join(' ') + ' ' + u.n.toLowerCase(), base == null ? 'op aanvraag' : eur(base));
+        if (b) prijs += line('Boilervat ' + b.n, b.p == null ? 'op aanvraag' : eur(b.p));
+      } else if (prod.from != null) {
+        total = prod.from;
+        prijs += line(prod.naam, 'v.a. ' + eur(prod.from));
+      }
+      prijs += line('Montage en inregelen', 'Inbegrepen', 'is-groen');
+      if (total != null) {
+        prijs += line('Totaal v.a.', eur(total), 'is-tot');
+        if (prod.isde) { isde = Math.min(prod.isde, total); prijs += line('ISDE-subsidie', '− ' + eur(isde), 'is-groen'); }
+      } else prijs += line('Totaal', 'Op aanvraag', 'is-tot');
+      noot = total != null
+        ? 'Indicatieve v.a.-prijs incl. montage. De definitieve prijs hoor je na de installatiecheck.' + (prod.isde ? ' ISDE: maximaal bedrag volgens de RVO-lijst.' : '')
+        : 'Bij deze keuze maken we de prijs op maat, na de installatiecheck bij je thuis.';
+    } else {
+      var uitv = get('uitvoering') || 'Single-split';
+      var v = prod.verm[get('vermogen')] || null;
+      dl += row('Uitvoering', uitv);
+      if (get('vermogen')) dl += row('Vermogen', get('vermogen') + (v ? ' · ' + v.m2 : ''));
+      if (k) dl += row('Kleur', k.n, k.hex);
+      if (get('ruimtes') && uitv !== 'Single-split') dl += row('Ruimtes', get('ruimtes'));
+      var single = /^single/i.test(uitv);
+      if (single && v && v.p != null && (!k || k.t != null)) {
+        var toe = k ? k.t : 0;
+        total = v.p + toe;
+        prijs += line(prod.naam + ' ' + get('vermogen'), eur(v.p));
+        if (toe) prijs += line('Kleur ' + k.n.toLowerCase(), '+ ' + eur(toe));
+        prijs += line('Montage en leidingwerk', 'Inbegrepen', 'is-groen');
+        prijs += line('Totaal v.a.', eur(total), 'is-tot');
+        noot = 'Indicatieve v.a.-prijs incl. montage en btw. De definitieve prijs hoor je na de opname.';
+      } else {
+        prijs += line('Advies, montage en leidingwerk', 'Inbegrepen', 'is-groen');
+        prijs += line('Totaal', 'Op maat', 'is-tot');
+        noot = single ? 'Bij deze keuze maken we de prijs op maat, na een korte opname.' : 'Voor een dual- of multi-split maken we de prijs op maat, na de opname.';
+      }
+    }
+    $('[data-b-dl]').innerHTML = dl;
+    $('[data-b-prijs]').innerHTML = prijs;
+    $('[data-b-noot]').textContent = noot;
+    if (total != null) {
+      $('[data-b-net]').hidden = false;
+      if (isde) {
+        $('[data-b-balk]').hidden = false;
+        $('[data-b-balkvul]').style.width = (isde / total * 100).toFixed(1) + '%';
+        $('[data-b-nettxt]').textContent = eur(total - isde);
+      } else {
+        $('[data-b-netlabel]').textContent = 'Totaal v.a.';
+        $('[data-b-nettxt]').textContent = eur(total);
+      }
+    }
+    $('[data-b-product]').hidden = false;
+    $('[data-b-dienst]').hidden = true;
+    return true;
+  }
+
+  function renderDienst() {
+    var d = (form.querySelector('input[name="dienst"]:checked') || {}).value || '';
+    if (!d) return;
+    $('[data-b-dicon]').innerHTML = dienstIcons[d] || '';
+    $('[data-b-dnaam]').textContent = d;
+    $('[data-b-dsub]').textContent = d === 'Weet ik nog niet'
+      ? 'Geen probleem. Bij de installatiecheck kijken we samen wat het beste bij je woning past.'
+      : 'We stemmen de oplossing af op jouw woning. Daarvoor komen we eerst langs voor de installatiecheck.';
+    var lk = $('[data-b-dlinks]');
+    lk.innerHTML = d === 'Warmtepomp' ? '<a href="/warmtepompen/">Liever eerst zelf samenstellen? →</a>' : d === 'Airco' ? '<a href="/airco/">Liever eerst zelf samenstellen? →</a>' : d === 'Zonnepanelen' ? '<a href="/zonnepanelen/samenstellen/">Liever eerst zelf samenstellen? →</a>' : '';
+  }
+
+  // Zonnepanelen uit /zonnepanelen/samenstellen/ (dienst=Zonnepanelen&panelen=…)
+  function renderZon() {
+    if (dienst !== 'Zonnepanelen' || !get('panelen')) return false;
+    var n = parseInt(get('panelen'), 10) || 0;
+    var dakN = { schuin: 'Schuin dak', plat: 'Plat dak' }[get('dak')] || '';
+    var ligN = { zuid: 'zuid', zozw: 'zuidoost/-west', ow: 'oost of west', oostwest: 'oost-west' }[get('ligging')] || '';
+    var pan = { beste: 'Full black (beste keus)', premium: 'Full black back-contact (premium)', extra: 'Full black back-contact top (extra premium)', black: 'Full black', std: 'Standaard' }[get('paneel')] || nice(get('paneel'));
+    var omvN = { string: 'string', hybride: 'hybride', micro: 'micro' }[get('omvormer')] || '';
+    var bat = get('batterij'); var batTxt = '';
+    if (bat && bat !== '0') { var bp = bat.split('-'); batTxt = bp[0] + (bp[1] ? ' ' + bp[1] + ' kWh' : ''); }
+    var omvMerk = get('omvormer') === 'micro' ? 'Enphase' : (bat.indexOf('Sigenergy') === 0 ? 'Sigenergy' : 'Growatt');
+    $('.dko-bon__foto').hidden = true;
+    $('[data-b-naam]').textContent = n + ' zonnepanelen';
+    $('[data-b-sub]').textContent = [pan, dakN && (dakN + (ligN ? ', ' + ligN : ''))].filter(Boolean).join(' · ');
+    var edit = $('[data-b-edit]'); edit.href = '/zonnepanelen/samenstellen/'; edit.hidden = false;
+    var dl = row('Panelen', n + '× ' + pan);
+    if (dakN) dl += row('Dak', dakN + (ligN ? ', ' + ligN : ''));
+    if (omvN) dl += row('Omvormer', omvMerk + ' ' + omvN);
+    dl += row('Thuisbatterij', batTxt || 'Geen');
+    if (get('3fase')) dl += row('Meterkast', 'Naar 3-fase');
+    if (get('optimizers')) dl += row('Optimizers', 'Ja');
+    $('[data-b-dl]').innerHTML = dl;
+    $('[data-b-prijs]').innerHTML = line('Montage en aansluiten', 'Inbegrepen', 'is-groen') + line('Totaal', 'Op maat', 'is-tot');
+    $('[data-b-noot]').textContent = 'We maken je prijs op maat, na een korte opname van je dak en meterkast.';
+    var samen = n + ' panelen ' + pan.toLowerCase() + (dakN ? ', ' + dakN.toLowerCase() + (ligN ? ' ' + ligN : '') : '') + (omvN ? ', ' + omvMerk + ' ' + omvN : '') + (batTxt ? ', batterij ' + batTxt : '') + (get('3fase') ? ', 3-fase' : '') + (get('optimizers') ? ', optimizers' : '');
+    form.elements.namedItem('model').value = 'zonnepanelen';
+    form.elements.namedItem('uitvoering').value = samen;
+    $('[data-b-product]').hidden = false;
+    $('[data-b-dienst]').hidden = true;
+    return true;
+  }
+
+  var hasProduct = renderProduct() || renderZon();
+  if (!hasProduct) renderDienst();
+  if (get('check')) { $('[data-b-checktxt]').textContent = get('check'); $('[data-b-check]').hidden = false; }
+  if (hasProduct) {
+    $('[data-dko-title]').textContent = 'Rond je aanvraag af';
+    $('[data-dko-route-config]').hidden = false;
+  }
+
+  // ---------- Stappen (accordeon) ----------
+  var steps = $$('[data-step]', form);
+  if (dienst) { var ds = steps.shift(); ds.hidden = true; ds.disabled = false; }
+  if (hasProduct || dienst) $('[data-dko-lead]').textContent = 'Nog ' + steps.length + ' korte stappen. Wat je al gekozen hebt, vragen we niet opnieuw.';
+  steps.forEach(function (s, i) { $('[data-nr]', s).textContent = i + 1; });
+
+  form.classList.add('is-js');
+  form.noValidate = true;
+  var current = 0;
+
+  function summary(s) {
+    var v = function (n) { var el = form.elements.namedItem(n); if (!el) return ''; if (el.length !== undefined && !el.tagName) { var c = Array.prototype.find.call(el, function (x) { return x.checked; }); return c ? c.value : ''; } return el.value.trim(); };
+    switch (s.dataset.step) {
+      case 'dienst': return v('dienst');
+      case 'woning': return [[v('postcode').toUpperCase(), v('huisnummer') + (v('toevoeging') ? ' ' + v('toevoeging') : '')].join(' '), v('type-woning'), v('bouwjaar')].filter(Boolean).join(' · ');
+      case 'wensen': return [v('wanneer'), v('opmerkingen') ? 'met opmerking' : '', form.elements.namedItem('fotos').files.length ? 'met foto' : ''].filter(Boolean).join(' · ') || 'Niets ingevuld';
+      default: return '';
+    }
+  }
+
+  function show(i, focus) {
+    current = i;
+    steps.forEach(function (s, n) {
+      var done = n < i;
+      s.classList.toggle('is-open', n === i);
+      s.classList.toggle('is-done', done);
+      $('.dko-step__body', s).hidden = n !== i;
+      var sum = $('[data-sum]', s);
+      sum.textContent = done ? summary(s) : n === i ? '' : (sum.dataset.hint || '');
+      var ed = $('[data-edit]', s); if (ed) ed.hidden = !done;
+      var t = $('[data-time]', s); if (t) t.hidden = n !== i;
+      var nr = $('[data-nr]', s); nr.innerHTML = done ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : String(n + 1);
+    });
+    if (focus) {
+      var s = steps[i];
+      s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      var f = s.querySelector('.dko-step__body input:not([type=hidden]), .dko-step__body select, .dko-step__body textarea');
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+
+  function valid(s) {
+    var bad = $$('input, select, textarea', s).find(function (f) { return !f.checkValidity(); });
+    var err = $('[data-err]', s);
+    if (err) err.hidden = !bad;
+    if (bad) { bad.focus(); if (bad.type !== 'radio') bad.reportValidity(); return false; }
+    return true;
+  }
+
+  form.addEventListener('click', function (e) {
+    var next = e.target.closest('[data-next]');
+    var edit = e.target.closest('[data-edit]');
+    if (next) { var s = next.closest('[data-step]'); var i = steps.indexOf(s); if (valid(s) && i < steps.length - 1) show(i + 1, true); }
+    if (edit) show(steps.indexOf(edit.closest('[data-step]')), true);
+  });
+  form.addEventListener('change', function (e) {
+    var s = e.target.closest('[data-step]');
+    var err = s && $('[data-err]', s);
+    if (err && !err.hidden && !s.querySelector(':invalid')) err.hidden = true;
+    if (e.target.name === 'dienst' && !hasProduct) renderDienst();
+    if (e.target.name === 'fotos') $('[data-file-label]').textContent = e.target.files.length ? e.target.files[0].name : 'Foto van je cv-ketel of meterkast toevoegen (optioneel)';
+  });
+  form.addEventListener('submit', function (e) {
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i].querySelector(':invalid')) { e.preventDefault(); show(i, true); valid(steps[i]); return; }
+    }
+  });
+
+  // ---------- Adres opzoeken (PDOK Locatieserver, open data) ----------
+  var adres = $('[data-adres]'), timer = 0, last = '';
+  function zoekAdres() {
+    var pc = form.elements.namedItem('postcode').value.replace(/\s/g, '').toUpperCase();
+    var nr = form.elements.namedItem('huisnummer').value.trim();
+    if (!/^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) || !/^[0-9]+$/.test(nr)) { adres.hidden = true; return; }
+    var key = pc + nr; if (key === last) return; last = key;
+    var url = 'https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=weergavenaam&fq=type:adres&fq=postcode:' + pc + '&fq=huisnummer:' + nr;
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      if (key !== last) return;
+      var doc = d && d.response && d.response.docs && d.response.docs[0];
+      adres.classList.toggle('is-niet', !doc);
+      adres.textContent = doc ? doc.weergavenaam : 'We vinden dit adres niet automatisch. Klopt het? Dan kun je gewoon verder.';
+      adres.hidden = false;
+    }).catch(function () { adres.hidden = true; });
+  }
+  ['postcode', 'huisnummer'].forEach(function (n) {
+    form.elements.namedItem(n).addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(zoekAdres, 350); });
+  });
+  zoekAdres();
+
+  show(0, false);
+})();
+</script>
+
+<style is:global>
+  .dko { background: var(--dk-bg); color: var(--dk-navy); padding-bottom: 96px; }
+  .dko-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .dko-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .dko-h1 { margin-top: 14px !important; font-size: clamp(56px, 5.4vw, 76px); line-height: .92; font-weight: 900; font-stretch: 66%; text-transform: uppercase; color: #fff; }
+  .dko-h2 { font-size: 30px; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
+  .dko-h2--xl { font-size: 48px; margin: 10px 0 28px !important; }
+
+  /* band */
+  .dko-band { background: var(--dk-navy); padding: 40px 32px 136px; position: relative; overflow: hidden; }
+  .dko-band::after { content: ''; position: absolute; right: -140px; top: -260px; width: 680px; height: 680px; border-radius: 50%; background: radial-gradient(closest-side, rgba(214,40,58,.3), rgba(214,40,58,0)); pointer-events: none; }
+  .dko-band__in { max-width: 1280px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; position: relative; z-index: 1; }
+  .dko-band__lead { color: var(--dk-soft); font-size: 18px; margin-top: 14px !important; }
+  .dko-route { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; font-size: 14px; font-weight: 700; flex: none; }
+  .dko-route li { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; color: #A7AFBD; border: 1px solid rgba(255,255,255,.16); }
+  .dko-route li[hidden] { display: none; }
+  .dko-route span { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #6B7486; display: grid; place-items: center; font-size: 12px; }
+  .dko-route .is-done { background: rgba(255,255,255,.07); border-color: transparent; color: var(--dk-soft); }
+  .dko-route .is-done span { background: var(--dk-green); border-color: var(--dk-green); color: #fff; }
+  .dko-route .is-now { background: #fff; color: var(--dk-navy); border-color: #fff; }
+  .dko-route .is-now span { background: var(--dk-red); border-color: var(--dk-red); color: #fff; }
+
+  /* grid */
+  .dko-grid { max-width: 1280px; margin: -80px auto 0; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; position: relative; z-index: 2; }
+  .dko-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* stappen */
+  .dko-step { scroll-margin-top: 120px; margin: 0; min-width: 0; background: #fff; border: 1px solid var(--dk-line); border-radius: 16px; padding: 24px 32px; }
+  .dko-step[hidden] { display: none; }
+  .dko-step.is-open { padding: 32px; box-shadow: 0 24px 50px -36px rgba(20,26,46,.4); }
+  .dko-step__head { display: flex; align-items: center; gap: 14px; }
+  .dko-step__nr { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 2px solid var(--dk-line); color: var(--dk-muted); display: grid; place-items: center; font-weight: 800; }
+  .dko-step.is-open .dko-step__nr { background: var(--dk-red); border-color: var(--dk-red); color: #fff; }
+  .dko-step.is-done .dko-step__nr { background: var(--dk-green); border-color: var(--dk-green); color: #fff; }
+  .dko-step:not(.is-open) .dko-h2 { font-size: 24px; color: var(--dk-muted); }
+  .dko-step.is-done .dko-h2 { color: var(--dk-navy); }
+  .dko-step__titles { min-width: 0; }
+  .dko-step__sum { margin-top: 6px !important; color: var(--dk-muted); font-size: 15px; }
+  .dko-step__sum:empty { display: none; }
+  .dko-step.is-done .dko-step__sum { color: var(--dk-navy); font-weight: 600; }
+  .dko-step__time { margin-left: auto; font-size: 14px; color: var(--dk-muted); }
+  .dko-step__time[hidden] { display: none; }
+  .dko-step__edit { margin-left: auto; font: inherit; font-size: 14px; font-weight: 700; color: var(--dk-red); background: none; border: 0; padding: 10px 4px; cursor: pointer; text-decoration: underline; }
+  .dko-step__edit[hidden] { display: none; }
+  .dko-step__body { display: flex; flex-direction: column; gap: 22px; margin-top: 26px; }
+  .dko-step__body[hidden] { display: none; }
+  .dko-form:not(.is-js) .dko-step__body { display: flex !important; }
+  .dko-form:not(.is-js) [data-next] { display: none; }
+  .dko-step__nav { display: flex; justify-content: flex-end; }
+  .dko-step__nav--send { justify-content: space-between; align-items: center; gap: 20px; color: var(--dk-muted); font-size: 15px; }
+  .dko-send { font-size: 17px; padding: 17px 34px; }
+
+  /* velden */
+  .dko-row { display: grid; gap: 12px; }
+  .dko-row--addr { grid-template-columns: minmax(0, 1fr) 150px 130px; }
+  .dko-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dko-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dko-f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--dk-muted); min-width: 0; }
+  .dko-f input, .dko-f select, .dko-f textarea { font: inherit; font-size: 16px; font-weight: 500; color: var(--dk-navy); background: #fff; border: 1px solid #CED4DA; border-radius: 8px; padding: 13px 14px; min-height: 50px; width: 100%; }
+  .dko-f textarea { resize: vertical; }
+  .dko-f input:focus, .dko-f select:focus, .dko-f textarea:focus { outline: none; border-color: var(--dk-red); box-shadow: 0 0 0 3px rgba(214,40,58,.15); }
+  .dko-adres { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 10px; background: #E8F6EF; color: #14774F; font-weight: 600; }
+  .dko-adres::before { content: ''; width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .dko-adres.is-niet { background: var(--dk-bg); color: var(--dk-muted); font-weight: 500; }
+  .dko-adres[hidden] { display: none; }
+
+  .dko-chips { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .dko-chips legend { font-size: 13px; font-weight: 700; color: var(--dk-muted); padding: 0; margin-bottom: 10px; }
+  .dko-chips > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dko-chip { position: relative; cursor: pointer; }
+  .dko-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .dko-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--dk-line); border-radius: 999px; font-weight: 600; font-size: 15px; background: #fff; transition: border-color .15s, background .15s; }
+  .dko-chip:hover span { border-color: #B9C1CD; }
+  .dko-chip input:checked + span { border-color: var(--dk-red); background: #FBE3E5; color: #A91D2C; }
+  .dko-chip input:focus-visible + span { outline: 3px solid #FFB020; outline-offset: 2px; }
+
+  .dko-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .dko-tile { position: relative; cursor: pointer; }
+  .dko-tile input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .dko-tile__box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 112px; padding: 14px 8px; text-align: center; font-weight: 700; font-size: 15px; border: 1.5px solid var(--dk-line); border-radius: 12px; background: #fff; transition: border-color .15s, background .15s; }
+  .dko-tile:hover .dko-tile__box { border-color: #B9C1CD; }
+  .dko-tile input:checked + .dko-tile__box { border-color: var(--dk-red); background: #FBE3E5; color: #A91D2C; }
+  .dko-tile input:focus-visible + .dko-tile__box { outline: 3px solid #FFB020; outline-offset: 2px; }
+
+  .dko-file { position: relative; display: flex; align-items: center; gap: 14px; padding: 16px; border: 1.5px dashed #CED4DA; border-radius: 10px; color: var(--dk-muted); font-weight: 600; cursor: pointer; }
+  .dko-file:hover { border-color: var(--dk-muted); }
+  .dko-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .dko-file:focus-within { outline: 3px solid #FFB020; outline-offset: 2px; }
+
+  .dko-check { display: flex; gap: 12px; align-items: center; font-size: 15px; cursor: pointer; }
+  .dko-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--dk-red); flex: none; }
+  .dko-check a { color: var(--dk-red); font-weight: 700; }
+  .dko-err { color: #A91D2C; background: #FBE3E5; border-radius: 8px; padding: 12px 14px; font-size: 15px; font-weight: 600; }
+  .dko-err[hidden] { display: none; }
+
+  .dko-usp { list-style: none; margin: 0; padding: 6px 4px; display: flex; flex-wrap: wrap; gap: 12px 28px; color: var(--dk-muted); font-size: 14px; font-weight: 600; }
+  .dko-usp li { display: flex; align-items: center; gap: 8px; }
+  .dko-usp span { color: var(--dk-green); display: grid; }
+
+  /* bestelbon */
+  .dko-bon { position: sticky; top: 104px; background: #fff; border: 1px solid var(--dk-line); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 50px -32px rgba(20,26,46,.4); }
+  .dko-bon__top { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 0; }
+  .dko-bon__edit { font-size: 14px; font-weight: 700; color: var(--dk-red); }
+  .dko-bon__edit[hidden], .dko-bon [hidden] { display: none !important; }
+  .dko-bon__foto { margin: 14px 24px 0; border-radius: 12px; background: radial-gradient(circle at 50% 70%, #fff 0, #E9EDF2 72%); padding: 22px 34px; }
+  .dko-bon__crop { overflow: hidden; width: 100%; max-height: 260px; }
+  .dko-bon__crop img { width: 100%; height: auto; margin: 0 auto; }
+  .dko-bon__body { padding: 20px 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .dko-bon__naam { font-size: 32px; line-height: .95; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
+  .dko-bon__sub { margin-top: 6px !important; color: var(--dk-muted); font-size: 15px; }
+  .dko-bon__dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; font-size: 15px; }
+  .dko-bon__dl:empty { display: none; }
+  .dko-bon__dl dt { color: var(--dk-muted); }
+  .dko-bon__dl dd { margin: 0; text-align: right; font-weight: 600; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+  .dko-bon__dl i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); flex: none; }
+  .dko-bon__prijs { border-top: 1px solid var(--dk-line); padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; font-size: 15px; }
+  .dko-bon__prijs b { font-weight: 600; text-align: right; white-space: nowrap; }
+  .dko-bon__prijs .is-groen { color: var(--dk-green); font-weight: 600; }
+  .dko-bon__prijs .is-tot { font-weight: 800; padding-top: 6px; }
+  .dko-bon__balk { height: 8px; border-radius: 999px; background: var(--dk-line); overflow: hidden; }
+  .dko-bon__balk span { display: block; height: 100%; background: var(--dk-green); }
+  .dko-bon__net { background: var(--dk-navy); color: #fff; border-radius: 12px; padding: 16px 18px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .dko-bon__net span { font-size: 14px; color: var(--dk-soft); font-weight: 600; }
+  .dko-bon__net strong { font-size: 40px; line-height: 1; font-weight: 900; font-stretch: 70%; }
+  .dko-bon__noot { font-size: 13px; line-height: 1.5; color: var(--dk-muted); }
+  .dko-bon__leeg { padding: 22px 24px 4px; display: flex; flex-direction: column; gap: 12px; }
+  .dko-bon__icon { width: 76px; height: 76px; border-radius: 16px; background: #FBE3E5; color: var(--dk-red); display: grid; place-items: center; }
+  .dko-bon__links { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+  .dko-bon__links:empty { display: none; }
+  .dko-bon__links a { color: var(--dk-red); }
+  .dko-bon__check { margin: 0 24px; padding: 16px 0 4px; border-top: 1px solid var(--dk-line); display: flex; flex-direction: column; gap: 8px; }
+  .dko-bon__check p { font-size: 14px; line-height: 1.5; color: var(--dk-navy); }
+  .dko-bon__hg { margin: 14px 24px 22px; padding-top: 16px; border-top: 1px solid var(--dk-line); display: flex; align-items: center; gap: 14px; }
+  .dko-bon__hg img { width: 72px; height: auto; flex: none; }
+  .dko-bon__hg p { font-size: 14px; line-height: 1.45; }
+
+  /* na de aanvraag */
+  .dko-na { max-width: 1280px; margin: 72px auto 0; padding: 0 32px; }
+  .dko-na ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .dko-na li { background: #fff; border: 1px solid var(--dk-line); border-radius: 14px; padding: 26px; }
+  .dko-na li span { font-size: 40px; font-weight: 900; font-stretch: 66%; color: var(--dk-red); line-height: 1; }
+  .dko-na h3 { font-size: 19px; margin: 12px 0 6px !important; }
+  .dko-na li p { color: var(--dk-muted); line-height: 1.5; }
+
+  @media (max-width: 1180px) {
+    .dko-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
+    .dko-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dko-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dko-route { display: none; }
+  }
+</style>

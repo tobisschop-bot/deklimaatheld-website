@@ -1,0 +1,18 @@
+---
+// /zonnepanelen/samenstellen/ – desktop: configurator DkZpSamenstellen. Mobiel: verwijst naar de offerte.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Button from '../../components/Button.astro';
+import DkZpSamenstellen from '../../components/desktop/DkZpSamenstellen.astro';
+---
+<Base title="Zonnepanelen samenstellen | De Klimaatheld" description="Kies je dak, het aantal panelen, je omvormer en thuisbatterij. Je ziet direct het vermogen, de opbrengst en je bon.">
+  <PageHero
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Zonnepanelen', href: '/zonnepanelen/' }, { label: 'Samenstellen' }]}
+    label="Zonnepanelen"
+    title="Stel je zonnepanelen samen"
+    lead="Op een groter scherm stel je je set zelf samen. Op je telefoon vraag je direct een offerte aan; we nemen je keuzes dan samen door."
+  >
+    <Button href="/offerte/?dienst=Zonnepanelen" full>Vraag offerte aan →</Button>
+  </PageHero>
+  <DkZpSamenstellen slot="desktop" />
+</Base>

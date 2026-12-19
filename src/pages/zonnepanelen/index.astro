@@ -1,0 +1,21 @@
+---
+// /zonnepanelen/ – desktop: DkZonnepanelen. Mobiel: eenvoudige versie (mobiel ontwerp volgt nog).
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Button from '../../components/Button.astro';
+import Faq from '../../components/Faq.astro';
+import DkZonnepanelen from '../../components/desktop/DkZonnepanelen.astro';
+import { faq } from '../../data/zonnepanelen';
+---
+<Base title="Zonnepanelen | De Klimaatheld" description="Full black zonnepanelen met een batterij-ready omvormer, nette montage en een vaste prijs. Stel je set zelf samen.">
+  <PageHero
+    crumbs={[{ label: 'Home', href: '/' }, { label: 'Zonnepanelen' }]}
+    label="Zonnepanelen"
+    title="Stroom van je eigen dak"
+    lead="Full black panelen, een omvormer die klaar is voor een batterij en nette montage."
+  >
+    <Button href="/offerte/?dienst=Zonnepanelen" full>Vraag offerte aan →</Button>
+  </PageHero>
+  <section class="section"><div class="container"><Faq items={faq} /></div></section>
+  <DkZonnepanelen slot="desktop" />
+</Base>

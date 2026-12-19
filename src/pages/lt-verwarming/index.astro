@@ -1,8 +1,8 @@
 ---
 import DienstPagina from '../../components/dienst/DienstPagina.astro';
-import LtDesktop from '../../components/lt/LtDesktop.astro';
 import { ltVerwarming } from '../../data/diensten';
+import DkLtVerwarming from '../../components/desktop/DkLtVerwarming.astro';
 ---
-<DienstPagina data={ltVerwarming} desktop>
-  <LtDesktop slot="desktop" data={ltVerwarming} />
+<DienstPagina data={ltVerwarming}>
+  <DkLtVerwarming slot="desktop" />
 </DienstPagina>

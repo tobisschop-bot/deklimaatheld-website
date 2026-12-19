@@ -1,0 +1,423 @@
+---
+// Desktopversie (≥ 1024 px) van /zonnepanelen/samenstellen/.
+// Ontwerp C "Podium met schuif": dak en ligging kiezen, aantal panelen schuiven, paneel, omvormer,
+// batterij en extra's kiezen. Rechts een live offertebon; "Vraag offerte aan" stuurt alles mee naar /offerte/.
+// Inhoud en (nog lege) prijzen komen uit src/data/zonnepanelen.ts. Opbrengst = indicatief rekenvoorbeeld.
+import DkHeader from './DkHeader.astro';
+import DkFooter from './DkFooter.astro';
+import { reken, daken, panelen, omvormers, batterijMerken, batterijKwh, batterijPrijs, extraPrijs } from '../../data/zonnepanelen';
+
+const data = { reken, daken, panelen, omvormers, batterijMerken, batterijKwh, batterijPrijs, extraPrijs };
+const slots = Array.from({ length: reken.maxPanelen }, (_, i) => i);
+---
+<DkHeader />
+<main class="dkz" data-dkz>
+  <script type="application/json" data-dkz-data set:html={JSON.stringify(data)}></script>
+
+  <section class="dkz-pod">
+    <div class="dkz-pod__gloed" aria-hidden="true"></div>
+    <div class="dkz-pod__schuin" aria-hidden="true"></div>
+    <div class="dk-wrap dkz-pod__grid">
+      <div class="dkz-pod__links">
+        <nav class="dkz-crumbs" aria-label="Kruimelpad"><a href="/">Home</a> / <a href="/zonnepanelen/">Zonnepanelen</a> / <span>Samenstellen</span></nav>
+        <span class="dk-kicker dk-kicker--light">Zonnepanelen · Samenstellen</span>
+        <h1 class="dkz-h1">Schuif. Kies. <span>Wek op.</span></h1>
+
+        <div class="dkz-keuzes">
+          <div>
+            <span class="dkz-mini">1 · Je dak</span>
+            <div class="dkz-seg" role="group" aria-label="Daktype">
+              {daken.map((d, i) => <button type="button" data-z-dak={d.id} aria-pressed={i === 0 ? 'true' : 'false'}>{d.naam}</button>)}
+            </div>
+          </div>
+          {daken.map((d, i) => (
+            <div data-z-liggroep={d.id} hidden={i !== 0}>
+              <span class="dkz-mini">{d.liggingKop}</span>
+              <div class="dkz-seg" role="group" aria-label={d.liggingKop}>
+                {d.liggingen.map((l, j) => <button type="button" data-z-lig={l.id} aria-pressed={j === 0 ? 'true' : 'false'}>{l.naam}</button>)}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="dkz-huis" aria-hidden="true">
+          <div class="dkz-huis__v dkz-huis__v--schuin" data-z-huis="schuin">
+            <span class="dkz-gevel"></span>
+            <div class="dkz-dak dkz-dak--pan"><div class="dkz-dak__grid">{slots.map(() => <span class="dkz-slot"></span>)}</div></div>
+            <span class="dkz-zij"></span>
+            <div class="dkz-muur"><span class="dkz-raam"></span><span class="dkz-deur"></span><span class="dkz-raam"></span></div>
+          </div>
+          <div class="dkz-huis__v dkz-huis__v--plat" data-z-huis="plat" hidden>
+            <span class="dkz-zij dkz-zij--plat"></span>
+            <div class="dkz-dak dkz-dak--plat"><div class="dkz-dak__grid">{slots.map(() => <span class="dkz-slot"></span>)}</div></div>
+            <div class="dkz-muur dkz-muur--plat"><span class="dkz-raam"></span><span class="dkz-raam"></span><span class="dkz-raam"></span></div>
+          </div>
+        </div>
+
+        <div class="dkz-schuif">
+          <div class="dkz-schuif__top">
+            <label for="dkz-aantal" class="dkz-mini">2 · Aantal panelen</label>
+            <span><strong data-z-o="n">{reken.startPanelen}</strong> panelen</span>
+          </div>
+          <input id="dkz-aantal" type="range" min={reken.minPanelen} max={reken.maxPanelen} step="1" value={reken.startPanelen} data-z-n />
+          <div class="dkz-schuif__schaal" aria-hidden="true"><span>{reken.minPanelen}</span><span>Klein dak · 8</span><span>Gemiddeld · 12</span><span>Groot · 20</span><span>{reken.maxPanelen}</span></div>
+          <div class="dkz-stats">
+            <div><span>Vermogen</span><strong><b data-z-o="kwp">–</b><i> kWp</i></strong></div>
+            <div class="is-groen"><span>Opbrengst per jaar</span><strong>± <b data-z-o="kwh">–</b><i> kWh</i></strong></div>
+            <div class="is-zon"><span>Besparing per jaar</span><strong>± € <b data-z-o="eur">–</b></strong></div>
+            <div><span>Dakruimte</span><strong>± <b data-z-o="m2">–</b><i> m²</i></strong></div>
+          </div>
+          <p class="dkz-noot">Indicatief: <span data-z-o="wp">–</span> Wp per paneel, opbrengst × € <span data-z-o="prijs">–</span> per kWh, als je de stroom zelf gebruikt. Teruggeleverde stroom levert minder op. We meten je dak na bij de opname.</p>
+        </div>
+      </div>
+
+      <aside class="dkz-bon" aria-label="Live offertebon">
+        <div class="dkz-bon__top"><span class="dk-kicker">Live offertebon</span><span class="dkz-pil">± € <b data-z-o="eur">–</b> per jaar</span></div>
+        <div class="dkz-bon__titel"><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp</div>
+        <p class="dkz-bon__sub" data-z-daksamen></p>
+        <div class="dkz-bon__regels" data-z-regels></div>
+        <div class="dkz-bon__tot"><span>Indicatief</span><strong data-z-totaal>Op maat</strong></div>
+        <p class="dkz-bon__noot" data-z-totnoot>Incl. montage en btw. Vaste prijs na de opname bij je thuis.</p>
+        <a class="dk-btn dk-btn--red dkz-bon__cta" href="/offerte/?dienst=Zonnepanelen" data-z-cta>Vraag offerte aan</a>
+        <p class="dkz-bon__klein">Vrijblijvend. Je keuzes gaan mee naar je aanvraag.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="dk-wrap dkz-opties">
+    <div class="dkz-kaart">
+      <span class="dk-kicker">3 · Paneel</span>
+      {panelen.map((p, i) => (
+        <button type="button" class="dkz-optie" data-z-paneel={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="dkz-paneel" style={`background-color:${p.kleur}`}></span>
+          <span class="dkz-optie__tekst"><span class="dkz-label">{p.label}</span><span class="dkz-optie__kop"><strong>{p.naam}</strong><em>{p.wp} Wp</em></span><small>{p.uitleg}</small></span>
+        </button>
+      ))}
+      <p class="dkz-kaart__noot">Alle drie full black, A-merk. Het vermogen telt mee in je opbrengst en besparing. Merk en garantie kiezen we samen in de offerte.</p>
+    </div>
+
+    <div class="dkz-kaart">
+      <span class="dk-kicker">4 · Omvormer</span>
+      {omvormers.map((o) => (
+        <button type="button" class="dkz-optie" data-z-omv={o.id} aria-pressed={o.id === 'hybride' ? 'true' : 'false'}>
+          <span class="dkz-optie__tekst">
+            <span class="dkz-optie__kop"><strong>{o.naam}</strong><em data-z-omvmerk={o.id}>{o.merk}</em></span>
+            <small>{o.uitleg}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="dkz-kaart">
+      <span class="dk-kicker">5 · Thuisbatterij</span>
+      <div class="dkz-chips" role="group" aria-label="Batterijmerk">
+        <button type="button" class="dkz-chip" data-z-bat="" aria-pressed="true">Geen</button>
+        {batterijMerken.map((m) => <button type="button" class="dkz-chip" data-z-bat={m} aria-pressed="false">{m}</button>)}
+      </div>
+      <div class="dkz-chips" role="group" aria-label="Capaciteit" data-z-kwhrij hidden>
+        {batterijKwh.map((k) => <button type="button" class="dkz-chip" data-z-kwh={k} aria-pressed={k === 10 ? 'true' : 'false'}>{k} kWh</button>)}
+      </div>
+      <p class="dkz-kaart__noot" data-z-batuitleg>Sla overdag stroom op voor de avond. Je kunt hem ook later toevoegen.</p>
+      <div class="dkz-extras">
+        <div class="dkz-extra">
+          <span><strong>Meterkast naar 3-fase</strong><small>Bij een grote set of batterij. We checken het vooraf.</small></span>
+          <button type="button" class="dkz-sw" data-z-fase aria-pressed="false" aria-label="Meterkast naar 3-fase"><span></span></button>
+        </div>
+        <div class="dkz-extra" data-z-optrij>
+          <span><strong>Optimizers</strong><small>Meer opbrengst bij schaduw op een deel van het dak.</small></span>
+          <button type="button" class="dkz-sw" data-z-opt aria-pressed="false" aria-label="Optimizers"><span></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dk-wrap">
+    <div class="dkz-flow">
+      <span class="dk-kicker dk-kicker--light">Zo loopt je stroom</span>
+      <span class="dkz-flow__p is-zon"><b data-z-o="n">{reken.startPanelen}</b> panelen</span><i aria-hidden="true">→</i>
+      <span class="dkz-flow__p is-rood" data-z-flowomv>Growatt hybride</span><i aria-hidden="true">→</i>
+      <span class="dkz-flow__p">Huis</span>
+      <span class="dkz-flow__p is-leeg" data-z-flowbat>Batterij (geen)</span>
+      <span class="dkz-flow__p">Net</span>
+      <p>Vanaf 1 januari 2027 stopt salderen. Hoe meer je zelf verbruikt, hoe meer je panelen opleveren.</p>
+    </div>
+
+    <div class="dkz-bestel">
+      <div class="dkz-bestel__tekst">
+        <span class="dk-kicker">Klaar? Vraag je offerte aan</span>
+        <strong><b data-z-o="n">{reken.startPanelen}</b> panelen · <b data-z-o="kwp">–</b> kWp · ± <b data-z-o="kwh">–</b> kWh · ± € <b data-z-o="eur">–</b>/jaar</strong>
+        <small data-z-samen></small>
+      </div>
+      <div class="dkz-bestel__prijs"><span>Indicatief</span><strong data-z-totaal>Op maat</strong></div>
+      <a class="dk-btn dk-btn--red dkz-bestel__cta" href="/offerte/?dienst=Zonnepanelen" data-z-cta>Vraag offerte aan →</a>
+    </div>
+    <p class="dkz-bestel__klein">Vrijblijvend. Je keuzes gaan mee naar je aanvraag; we bellen je om een opname in te plannen.</p>
+  </section>
+</main>
+<DkFooter />
+
+<script>
+  type Data = {
+    reken: { m2PerPaneel: number; stroomprijs: number; kwhPerWp: Record<string, Record<string, number>> };
+    daken: { id: string; naam: string; montage: string; liggingen: { id: string; naam: string }[] }[];
+    panelen: { id: string; label: string; naam: string; wp: number; prijsPerStuk: number | null }[];
+    omvormers: { id: string; naam: string; merk: string; prijs: number | null }[];
+    batterijPrijs: Record<string, Record<string, number | null>>;
+    extraPrijs: { fase: number | null; optimizerPerStuk: number | null };
+  };
+  const root = document.querySelector<HTMLElement>('[data-dkz]');
+  if (root) {
+    const D: Data = JSON.parse(root.querySelector('[data-dkz-data]')!.textContent || '{}');
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = <T extends Element = HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    const eur = (n: number) => '€ ' + Math.round(n).toLocaleString('nl-NL');
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+    const s = { dak: 'schuin', lig: 'zuid', n: Number($<HTMLInputElement>('[data-z-n]').value), paneel: 'beste', omv: 'hybride', bat: '', kwh: 10, fase: false, opt: false };
+    // ?batterij=Growatt of ?batterij=Sigenergy (link vanaf /zonnepanelen/) zet de batterij alvast aan
+    const qBat = new URLSearchParams(location.search).get('batterij') || '';
+    if (['Growatt', 'Sigenergy'].includes(qBat)) { s.bat = qBat; s.omv = 'hybride'; }
+
+    const press = (els: HTMLElement[], attr: string, v: string) => els.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === v)));
+    const omvMerk = (id: string) => (id === 'hybride' && s.bat === 'Sigenergy' ? 'Sigenergy' : D.omvormers.find((o) => o.id === id)!.merk);
+
+    function render() {
+      const dak = D.daken.find((d) => d.id === s.dak)!;
+      // keuzes
+      press($$('[data-z-dak]'), 'data-z-dak', s.dak);
+      $$('[data-z-liggroep]').forEach((g) => { g.hidden = g.dataset.zLiggroep !== s.dak; });
+      press($$(`[data-z-liggroep="${s.dak}"] [data-z-lig]`), 'data-z-lig', s.lig);
+      $$('[data-z-huis]').forEach((h) => { h.hidden = h.dataset.zHuis !== s.dak; });
+      press($$('[data-z-paneel]'), 'data-z-paneel', s.paneel);
+      press($$('[data-z-omv]'), 'data-z-omv', s.omv);
+      press($$('[data-z-bat]'), 'data-z-bat', s.bat);
+      press($$('[data-z-kwh]'), 'data-z-kwh', String(s.kwh));
+      $('[data-z-kwhrij]').hidden = !s.bat;
+      $('[data-z-fase]').setAttribute('aria-pressed', String(s.fase));
+      $('[data-z-opt]').setAttribute('aria-pressed', String(s.opt));
+      $('[data-z-optrij]').hidden = s.omv === 'micro';
+      $('[data-z-omvmerk="hybride"]').textContent = omvMerk('hybride');
+      $('[data-z-batuitleg]').textContent = s.bat
+        ? 'Een batterij vraagt een hybride omvormer. Die hebben we voor je gekozen.'
+        : 'Sla overdag stroom op voor de avond. Je kunt hem ook later toevoegen.';
+
+      // panelen op het dak
+      const ow = s.dak === 'plat' && s.lig === 'oostwest';
+      $$(`[data-z-huis="${s.dak}"] .dkz-slot`).forEach((el, i) => {
+        el.classList.toggle('is-aan', i < s.n);
+        el.classList.toggle('is-ow', ow);
+        el.classList.toggle('is-oost', ow && i % 2 === 1);
+      });
+
+      // cijfers (rekenvoorbeeld)
+      const wp = D.panelen.find((p) => p.id === s.paneel)!.wp;
+      const kwpNum = (s.n * wp) / 1000;
+      const factor = (D.reken.kwhPerWp[s.dak] || {})[s.lig] ?? 0.8;
+      const kwh = Math.round((kwpNum * 1000 * factor) / 10) * 10;
+      const out: Record<string, string> = {
+        n: String(s.n),
+        kwp: kwpNum.toFixed(1).replace('.', ','),
+        kwh: kwh.toLocaleString('nl-NL'),
+        m2: String(Math.round(s.n * D.reken.m2PerPaneel)),
+        eur: (Math.round((kwh * D.reken.stroomprijs) / 10) * 10).toLocaleString('nl-NL'),
+        prijs: D.reken.stroomprijs.toFixed(2).replace('.', ','),
+        wp: String(wp),
+      };
+      $$('[data-z-o]').forEach((el) => { el.textContent = out[el.dataset.zO!] ?? ''; });
+
+      // bon
+      const paneel = D.panelen.find((p) => p.id === s.paneel)!;
+      const omv = D.omvormers.find((o) => o.id === s.omv)!;
+      const ligNaam = dak.liggingen.find((l) => l.id === s.lig)?.naam.toLowerCase() || '';
+      $('[data-z-daksamen]').textContent = `${dak.naam}, ${ligNaam} · ${paneel.label.toLowerCase()}, ${paneel.wp} Wp`;
+      const regels: { l: string; d: string; p: number | null }[] = [
+        { l: `${s.n}× ${paneel.label} · ${paneel.wp} Wp`, d: `${paneel.naam}, incl. ${dak.montage}`, p: paneel.prijsPerStuk == null ? null : paneel.prijsPerStuk * s.n },
+        { l: `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer${s.omv === 'micro' ? 's' : ''}`, d: s.omv === 'micro' ? `${s.n} stuks` : 'Type stemmen we af op je set', p: omv.prijs },
+      ];
+      if (s.bat) regels.push({ l: `${s.bat} thuisbatterij ${s.kwh} kWh`, d: 'Incl. aansluiten', p: D.batterijPrijs[s.bat]?.[s.kwh] ?? null });
+      if (s.fase) regels.push({ l: 'Meterkast naar 3-fase', d: 'Incl. aanmelding netbeheerder', p: D.extraPrijs.fase });
+      if (s.opt && s.omv !== 'micro') regels.push({ l: 'Optimizers', d: `${s.n} stuks`, p: D.extraPrijs.optimizerPerStuk == null ? null : D.extraPrijs.optimizerPerStuk * s.n });
+      $('[data-z-regels]').innerHTML = regels
+        .map((r) => `<div class="dkz-regel"><span><strong>${esc(r.l)}</strong><small>${esc(r.d)}</small></span><b>${r.p == null ? 'op maat' : eur(r.p)}</b></div>`)
+        .join('');
+      const alles = regels.every((r) => r.p != null);
+      const totTxt = alles ? 'v.a. ' + eur(regels.reduce((t, r) => t + (r.p || 0), 0)) : 'Op maat';
+      $$('[data-z-totaal]').forEach((el) => { el.textContent = totTxt; });
+      $('[data-z-samen]').textContent = [`${paneel.label} ${paneel.wp} Wp op ${dak.naam.toLowerCase()} (${ligNaam})`, `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}-omvormer`, s.bat ? `${s.bat} batterij ${s.kwh} kWh` : 'geen batterij', s.fase ? '3-fase' : '', s.opt && s.omv !== 'micro' ? 'optimizers' : ''].filter(Boolean).join(' · ');
+      $('[data-z-totnoot]').textContent = alles
+        ? 'Indicatieve v.a.-prijs incl. montage en btw. Vaste prijs na de opname.'
+        : 'Je prijs maken we op maat, na een korte opname bij je thuis.';
+
+      // stroom
+      $('[data-z-flowomv]').textContent = `${omvMerk(s.omv)} ${omv.naam.toLowerCase()}`;
+      const fb = $('[data-z-flowbat]');
+      fb.textContent = s.bat ? `Batterij ${s.kwh} kWh` : 'Batterij (geen)';
+      fb.classList.toggle('is-leeg', !s.bat);
+      fb.classList.toggle('is-groen', !!s.bat);
+
+      // naar /offerte/
+      const q = new URLSearchParams({ dienst: 'Zonnepanelen', panelen: String(s.n), paneel: s.paneel, dak: s.dak, ligging: s.lig, omvormer: s.omv, batterij: s.bat ? `${s.bat}-${s.kwh}` : '0' });
+      if (s.fase) q.set('3fase', '1');
+      if (s.opt && s.omv !== 'micro') q.set('optimizers', '1');
+      $$<HTMLAnchorElement>('[data-z-cta]').forEach((a) => { a.href = '/offerte/?' + q.toString(); });
+    }
+
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!b || !root.contains(b)) return;
+      const ds = b.dataset;
+      if (ds.zDak !== undefined) { s.dak = ds.zDak; s.lig = D.daken.find((d) => d.id === s.dak)!.liggingen[s.dak === 'plat' ? 1 : 0].id; }
+      else if (ds.zLig !== undefined) s.lig = ds.zLig;
+      else if (ds.zPaneel !== undefined) s.paneel = ds.zPaneel;
+      else if (ds.zOmv !== undefined) { s.omv = ds.zOmv; if (s.omv !== 'hybride') s.bat = ''; }
+      else if (ds.zBat !== undefined) { s.bat = ds.zBat; if (s.bat) s.omv = 'hybride'; }
+      else if (ds.zKwh !== undefined) s.kwh = Number(ds.zKwh);
+      else if (ds.zFase !== undefined) s.fase = !s.fase;
+      else if (ds.zOpt !== undefined) s.opt = !s.opt;
+      else return;
+      render();
+    });
+    $<HTMLInputElement>('[data-z-n]').addEventListener('input', (e) => { s.n = Number((e.target as HTMLInputElement).value); render(); });
+    render();
+  }
+</script>
+
+<style is:global>
+  .dkz { background: var(--dk-bg); color: var(--dk-navy); padding-bottom: 96px; }
+  .dkz-pod { position: relative; overflow: hidden; background: var(--dk-deep); color: #fff; padding: 28px 0 72px; }
+  .dkz-pod__gloed { position: absolute; left: 8%; top: 160px; width: 720px; height: 520px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,211,107,.22), rgba(255,211,107,0) 65%); pointer-events: none; }
+  .dkz-pod__schuin { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: var(--dk-navy); clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 100%); }
+  .dkz-pod__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 48px; align-items: start; }
+  .dkz-crumbs { font-size: 13px; color: var(--dk-grey); margin-bottom: 14px; }
+  .dkz-crumbs a { color: var(--dk-grey); }
+  .dkz-crumbs span { color: var(--dk-soft); }
+  .dkz-h1 { margin-top: 8px !important; font-size: 76px; line-height: .9; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
+  .dkz-h1 span { color: #FFD36B; }
+  .dkz-mini { display: block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-grey); margin-bottom: 8px; }
+  .dkz-keuzes { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 22px; }
+  .dkz-keuzes [hidden] { display: none; }
+  .dkz-seg { display: inline-flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; }
+  .dkz-seg button { font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 16px; min-height: 40px; background: transparent; color: var(--dk-soft); cursor: pointer; }
+  .dkz-seg button[aria-pressed="true"] { background: #fff; color: var(--dk-navy); }
+  .dkz-seg button:hover:not([aria-pressed="true"]) { color: #fff; }
+
+  /* huis */
+  .dkz-huis { position: relative; height: 290px; margin-top: 22px; }
+  .dkz-huis__v { position: absolute; inset: 0; }
+  .dkz-huis__v[hidden] { display: none; }
+  .dkz-gevel { position: absolute; left: 40px; top: 20px; width: 216px; height: 170px; background: #CFC6BA; clip-path: polygon(0 100%, 51% 100%, 100% 0); }
+  .dkz-dak { position: absolute; left: 150px; top: 20px; width: 470px; height: 170px; transform: skewX(-32deg); transform-origin: bottom left; }
+  .dkz-dak--pan { background-color: #7E4636; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 2px, transparent 2px 18px); }
+  .dkz-dak--plat { top: 30px; height: 100px; transform: skewX(-48deg); background-color: #5E6674; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 24px); }
+  .dkz-dak__grid { position: absolute; inset: 14px 18px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+  .dkz-dak--plat .dkz-dak__grid { inset: 10px 16px; gap: 5px; }
+  .dkz-slot { height: 38px; border-radius: 2px; border: 1px dashed rgba(255,255,255,.25); }
+  .dkz-dak--plat .dkz-slot { height: 22px; }
+  .dkz-slot.is-aan { border: 0; box-shadow: 0 0 0 1px #3A4560; background-color: #0F1424; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; }
+  .dkz-dak--plat .dkz-slot.is-aan { border-top: 4px solid #3A4560; }
+  .dkz-dak--plat .dkz-slot.is-aan.is-ow { border-top: 0; border-right: 3px solid #3A4560; }
+  .dkz-dak--plat .dkz-slot.is-aan.is-ow.is-oost { border-right: 0; border-left: 3px solid #3A4560; }
+  .dkz-zij { position: absolute; left: 40px; top: 190px; width: 110px; height: 100px; background: #D9D2C8; }
+  .dkz-zij--plat { top: 120px; height: 170px; border-top: 10px solid #8E97A5; }
+  .dkz-muur { position: absolute; left: 150px; top: 190px; width: 470px; height: 100px; background: #F7F3EE; display: flex; align-items: center; justify-content: space-around; }
+  .dkz-muur--plat { top: 120px; height: 170px; border-top: 10px solid #8E97A5; }
+  .dkz-raam { width: 64px; height: 50px; background: #9DB4CC; border: 4px solid #fff; }
+  .dkz-deur { width: 48px; height: 80px; align-self: flex-end; background: var(--dk-navy); }
+
+  /* schuif */
+  .dkz-schuif { margin-top: 18px; max-width: 720px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 20px 24px; }
+  .dkz-schuif__top { display: flex; justify-content: space-between; align-items: baseline; color: var(--dk-soft); }
+  .dkz-schuif__top label { margin: 0; }
+  .dkz-schuif__top strong { font-size: 44px; font-weight: 900; font-stretch: 75%; color: #fff; }
+  .dkz-schuif input[type="range"] { width: 100%; accent-color: var(--dk-red); height: 28px; margin: 4px 0; cursor: pointer; }
+  .dkz-schuif__schaal { display: flex; justify-content: space-between; font-size: 12px; color: var(--dk-grey); }
+  .dkz-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .dkz-stats > div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 12px; min-width: 0; }
+  .dkz-stats span { display: block; font-size: 11px; color: var(--dk-grey); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+  .dkz-stats strong { display: block; font-size: 26px; font-weight: 900; font-stretch: 80%; color: #fff; white-space: nowrap; }
+  .dkz-stats b { font-weight: inherit; }
+  .dkz-stats i { font-style: normal; font-size: 15px; font-weight: 800; }
+  .dkz-stats .is-groen { background: rgba(30,158,106,.18); }
+  .dkz-stats .is-zon { background: rgba(255,211,107,.14); }
+  .dkz-stats .is-zon span, .dkz-stats .is-zon strong { color: #FFD36B; }
+  .dkz-stats .is-groen span, .dkz-stats .is-groen strong { color: var(--dk-green-l); }
+  .dkz-noot { font-size: 12px; color: var(--dk-grey); margin-top: 10px !important; }
+
+  /* bon */
+  .dkz-bon { position: sticky; top: 108px; margin-top: 56px; background: #fff; color: var(--dk-navy); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.3); }
+  .dkz-bon__top { display: flex; justify-content: space-between; align-items: center; }
+  .dkz-pil { font-size: 12px; font-weight: 700; color: var(--dk-green); background: #E4F5EE; border-radius: 999px; padding: 4px 10px; }
+  .dkz-pil b, .dkz-bon__titel b { font-weight: inherit; }
+  .dkz-bon__titel { font-size: 28px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; line-height: 1; }
+  .dkz-bon__sub { font-size: 13px; color: var(--dk-muted); margin-top: -6px !important; }
+  .dkz-bon__regels { display: flex; flex-direction: column; gap: 10px; }
+  .dkz-regel { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--dk-line); }
+  .dkz-regel small { display: block; color: var(--dk-muted); font-size: 13px; }
+  .dkz-regel b { white-space: nowrap; color: var(--dk-muted); font-weight: 600; }
+  .dkz-bon__tot { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; }
+  .dkz-bon__tot strong { font-size: 34px; font-weight: 900; font-stretch: 80%; }
+  .dkz-bon__noot { font-size: 13px; color: var(--dk-muted); margin-top: -6px !important; }
+  .dkz-bon__cta { width: 100%; font-size: 17px; padding: 16px; }
+  .dkz-bon__klein { font-size: 12px; color: var(--dk-muted); text-align: center; }
+
+  /* opties */
+  .dkz-opties { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+  .dkz-kaart { background: #fff; border: 1px solid var(--dk-line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .dkz-kaart [hidden] { display: none; }
+  .dkz-kaart__noot { font-size: 13px; color: var(--dk-muted); line-height: 1.45; }
+  .dkz-optie { font: inherit; color: var(--dk-navy); display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: #fff; border-radius: 14px; padding: 12px 14px; border: 2px solid var(--dk-line); cursor: pointer; }
+  .dkz-optie:hover { border-color: var(--dk-soft); }
+  .dkz-optie[aria-pressed="true"] { border-color: var(--dk-red); box-shadow: 0 0 0 3px #FBE3E5; }
+  .dkz-optie strong { font-size: 17px; display: block; }
+  .dkz-optie small { font-size: 13px; color: var(--dk-muted); display: block; margin-top: 2px; line-height: 1.4; }
+  .dkz-optie__tekst { flex: 1; }
+  .dkz-wp { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); margin-left: 6px; letter-spacing: .02em; }
+  .dkz-optie__kop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .dkz-optie__kop em { white-space: nowrap; }
+  .dkz-optie__kop em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--dk-muted); text-transform: uppercase; letter-spacing: .08em; }
+  .dkz-label { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--dk-red); margin-bottom: 2px; }
+  .dkz-optie[data-z-paneel="extra"] .dkz-label { color: #B88400; }
+  .dkz-paneel { width: 40px; height: 54px; border-radius: 4px; flex: none; background-image: linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(0deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 33.3% 25%; }
+  .dkz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dkz-chip { font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--dk-line); background: #fff; color: var(--dk-navy); cursor: pointer; }
+  .dkz-chip[aria-pressed="true"] { background: var(--dk-navy); border-color: var(--dk-navy); color: #fff; }
+  .dkz-extras { border-top: 1px solid var(--dk-line); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .dkz-extra { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .dkz-extra strong { font-size: 15px; display: block; }
+  .dkz-extra small { font-size: 13px; color: var(--dk-muted); display: block; }
+  .dkz-sw { flex: none; width: 52px; height: 30px; border-radius: 999px; border: 0; padding: 3px; display: flex; justify-content: flex-start; background: var(--dk-soft); cursor: pointer; }
+  .dkz-sw span { width: 24px; height: 24px; border-radius: 50%; background: #fff; display: block; }
+  .dkz-sw[aria-pressed="true"] { background: var(--dk-green); justify-content: flex-end; }
+
+  /* stroom */
+  .dkz-flow { margin-top: 20px; background: var(--dk-navy); color: #fff; border-radius: 18px; padding: 22px 28px; display: flex; align-items: center; gap: 14px; }
+  .dkz-flow .dk-kicker { white-space: nowrap; margin-right: 8px; font-size: 12px; }
+  .dkz-flow i { font-style: normal; color: var(--dk-grey); }
+  .dkz-flow__p { border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 8px 14px; white-space: nowrap; }
+  .dkz-flow__p b { font-weight: inherit; }
+  .dkz-flow__p.is-zon { background: #FFD36B; color: var(--dk-navy); border-color: #FFD36B; font-weight: 800; }
+  .dkz-flow__p.is-rood { background: var(--dk-red); border-color: var(--dk-red); font-weight: 800; }
+  .dkz-flow__p.is-groen { background: var(--dk-green); border-color: var(--dk-green); font-weight: 800; }
+  .dkz-flow__p.is-leeg { border-style: dashed; color: var(--dk-grey); }
+  .dkz-flow p { margin-left: auto !important; color: var(--dk-soft); font-size: 14px; max-width: 360px; line-height: 1.4; }
+
+  /* bestelblok */
+  .dkz-bestel { margin-top: 20px; background: #fff; border: 2px solid var(--dk-red); border-radius: 18px; padding: 22px 28px; display: flex; align-items: center; gap: 32px; box-shadow: 0 0 0 4px #FBE3E5; }
+  .dkz-bestel__tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .dkz-bestel__tekst strong { font-size: 24px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; }
+  .dkz-bestel__tekst b { font-weight: inherit; }
+  .dkz-bestel__tekst small { font-size: 14px; color: var(--dk-muted); }
+  .dkz-bestel__prijs { text-align: right; }
+  .dkz-bestel__prijs span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dk-muted); }
+  .dkz-bestel__prijs strong { font-size: 32px; font-weight: 900; font-stretch: 80%; white-space: nowrap; }
+  .dkz-bestel__cta { font-size: 18px; padding: 18px 34px; white-space: nowrap; }
+  .dkz-bestel__klein { margin-top: 10px !important; font-size: 13px; color: var(--dk-muted); text-align: right; }
+
+  @media (max-width: 1240px) {
+    .dkz-pod__grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; }
+    .dkz-huis { transform: scale(.86); transform-origin: left top; height: 250px; }
+    .dkz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dkz-flow { flex-wrap: wrap; }
+    .dkz-flow p { margin-left: 0 !important; max-width: none; flex-basis: 100%; }
+  }
+</style>
