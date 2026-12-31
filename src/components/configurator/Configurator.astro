@@ -41,7 +41,7 @@ const uid = `cfg-${m.slug}`;
       <figcaption class="cfg__shown" data-shown>Getoonde kleur: {startK.img ? startK.name.toLowerCase() : m.photoColor}</figcaption>
     </figure>
     <ul class="cfg__facts">
-      {m.quickFacts.map((f) => <li><strong>{f.value}</strong><span>{f.label}</span></li>)}
+      {m.quickFacts.map((f) => <li><strong>{f.value}</strong><span>{f.label.replace(/aanvoertemperatuur/i, (w) => w.slice(0, 7) + '\u00AD' + w.slice(7))}</span></li>)}
     </ul>
   </section>
 
