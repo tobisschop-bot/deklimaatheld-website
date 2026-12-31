@@ -82,6 +82,9 @@ html body:not(#_) {
   .sr__chips button, .sr__merk, [data-merk] { min-height: 44px; }
   .d-product__img { object-position: 50% 35%; }
   .cfg__photo, .ac__photo { background: #fff; }
+  .cfg__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cfg__facts li { padding: 10px 3px; }
+  .cfg__facts span { letter-spacing: -.01em; overflow-wrap: anywhere; }
 
   /* ---------- Losse foutjes per pagina ---------- */
   .d-product { padding-top: 64px; }
