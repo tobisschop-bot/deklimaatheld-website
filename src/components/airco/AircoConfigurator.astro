@@ -133,9 +133,9 @@ const prijsTekst = (p: number | null) => (p == null ? 'Op aanvraag' : euro(p));
           <span data-sum>{s.naam} · {startKleur.naam} · 1 binnendeel · {start.kw.toFixed(1).replace('.', ',')} kW</span>
           <span class="ac__lbl">Totaal v.a.</span>
           <strong data-total>{prijsTekst(start.prijs)}</strong>
-          <small>indicatief · incl. montage</small>
+          <small>Vanaf-prijs, incl. montage</small>
         </div>
-        <a class="ac__cta" data-cta href={`/offerte/?dienst=Airco&model=${s.slug}&uitvoering=${start.kw.toFixed(1).replace(".", ",")}+kW&kleur=${startKleur.id}&ruimtes=1`}>Vraag offerte aan →</a>
+        <a class="ac__cta" data-cta href={`/offerte/?dienst=Airco&model=${s.slug}&uitvoering=${start.kw.toFixed(1).replace(".", ",")}+kW&kleur=${startKleur.id}&ruimtes=1`}>Vraag offerte</a>
       </div>
     </div>
   </div>

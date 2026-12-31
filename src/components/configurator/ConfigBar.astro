@@ -10,9 +10,9 @@ const { short, uitvoering, kleur, boiler, total, href } = Astro.props;
     <p class="bar__total">
       <span class="bar__lbl">Totaal v.a.</span>
       <strong data-total aria-live="polite">{total == null ? 'Op aanvraag' : euro(total)}</strong>
-      <small>indicatief · incl. boilervat indien gekozen</small>
+      <small>Vanaf-prijs, indicatief</small>
     </p>
-    <a class="bar__btn" href={href} data-cta>Vraag offerte aan →</a>
+    <a class="bar__btn" href={href} data-cta>Vraag offerte</a>
   </div>
 </div>
 

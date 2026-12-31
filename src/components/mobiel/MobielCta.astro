@@ -1,0 +1,32 @@
+---
+// Vaste actiebalk onderin (alleen mobiel): links bellen, rechts de belangrijkste stap van deze pagina.
+// Niet op pagina's met een eigen balk (configurators) of een formulier waar je al bezig bent.
+import { site } from '../../data/site';
+const pad = Astro.url.pathname.replace(/index\.html$/, '');
+const verborgen = /^\/(warmtepompen|airco)\/[^/]+\/?$/.test(pad) || /^\/(offerte|bedankt|service\/afsluiten|service\/bedankt)\/?$/.test(pad);
+const regels: [RegExp, string, string][] = [
+  [/^\/vloerverwarming/, 'Vraag offerte', '/offerte/?dienst=Vloerverwarming'],
+  [/^\/lt-verwarming/, 'Vraag offerte', '/offerte/?dienst=LT-verwarming'],
+  [/^\/zonnepanelen/, 'Vraag offerte', '/offerte/?dienst=Zonnepanelen'],
+  [/^\/service/, 'Kies je pakket', '/service/afsluiten/'],
+];
+const r = regels.find(([re]) => re.test(pad));
+const tekst = r?.[1] ?? 'Bereken je besparing';
+const href = r?.[2] ?? (pad === '/' ? '#besparingscheck' : '/#besparingscheck');
+---
+{!verborgen && (
+  <div class="mcta" role="region" aria-label="Snel contact">
+    <a class="mcta__bel" href={site.phoneHref} aria-label={`Bel ons: ${site.phone}`}>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+      Bel ons
+    </a>
+    <a class="mcta__actie" href={href}>{tekst}</a>
+  </div>
+)}
+
+<style>
+  .mcta { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; display: none; height: var(--cta-h); background: var(--navy); }
+  .mcta__bel { flex: 0 0 32%; display: flex; align-items: center; justify-content: center; gap: 8px; height: 68px; color: #fff; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .mcta__actie { flex: 1; display: grid; place-items: center; text-align: center; padding: 0 12px env(safe-area-inset-bottom) 40px; background: var(--red); clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%); color: #fff; font-size: 1.45rem; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; text-decoration: none; }
+  .mcta__actie:active { background: var(--red-dark); }
+</style>

@@ -1,259 +1,154 @@
 ---
-import ProductImage from '../components/ProductImage.astro';
 import Base from '../layouts/Base.astro';
 import DesktopHome from '../components/desktop/DesktopHome.astro';
 import Button from '../components/Button.astro';
 import Besparingscheck from '../components/besparingscheck/Besparingscheck.astro';
-import { warmtepompen, euro, kaartLink } from '../data/warmtepompen';
+import MobielShowroom from '../components/mobiel/MobielShowroom.astro';
+import MobielInstallatie from '../components/mobiel/MobielInstallatie.astro';
+import { site } from '../data/site';
 
+const pijlers = [
+  { t: 'Warmteverlies per kamer', d: 'Geen vuistregel, maar een berekening per ruimte.' },
+  { t: 'Ontwerp op lage temperatuur', d: 'Hoe lager de aanvoer, hoe hoger de COP.' },
+  { t: 'Waterzijdig ingeregeld', d: 'Elke radiator krijgt precies genoeg water.' },
+];
+const werk = [
+  { t: 'Warmtepompen', p: 'Dordrecht', img: '/img/case-dordrecht-dak.webp', alt: 'Weheat-warmtepompen op een plat dak in Dordrecht', href: '/warmtepompen/' },
+  { t: 'Vloerverwarming', p: 'Nootdorp', img: '/img/case-vloer-woonkamer.webp', alt: 'Vloerverwarming in aanleg in Nootdorp', href: '/vloerverwarming/' },
+  { t: 'Thuisbatterij', p: 'Leiden', img: '/img/case-leiden-batterij.webp', alt: 'Thuisbatterij met omvormer in Leiden', href: '/verduurzamen/' },
+  { t: 'Airco', p: 'Amsterdam', img: '/img/case-amsterdam-airco.webp', alt: 'Twee zwarte Daikin-airco’s in Amsterdam', href: '/airco/' },
+  { t: 'Meterkast', p: 'Wateringen', img: '/img/case-wateringen-meterkast.webp', alt: 'Nieuwe meterkast in Wateringen', href: '/verduurzamen/' },
+];
 const stappen = [
-  { n: '01', icon: '/icons/01-besparingscheck.svg', t: 'Besparingscheck', d: 'Je doet vrijblijvend de gratis online besparingscheck. Zo zie je direct hoeveel gas en euro’s je kunt besparen.' },
-  { n: '02', icon: '/icons/02-installatiecheck.svg', t: 'Installatiecheck', d: 'We beoordelen je huidige verwarming, radiatoren en meterkast. Zo weet je precies welke warmtepomp bij jouw woning past.' },
-  { n: '03', icon: '/icons/03-installatieplan.svg', t: 'Installatieplan', d: 'We maken een technisch installatieplan op maat en bespreken alle details via videocall of bij je thuis.' },
-  { n: '04', icon: '/icons/04-installatie.svg', t: 'Vakkundige installatie', d: 'We plaatsen en regelen je hybride of all-electric warmtepomp in, meestal binnen één tot twee dagen.' },
-  { n: '05', icon: '/icons/05-subsidie-nazorg.svg', t: 'Subsidie & nazorg', d: 'Wij regelen de ISDE-subsidieaanvraag en blijven bereikbaar voor onderhoud en service.' },
+  { t: 'Besparingscheck', d: 'Online, gratis en in twee minuten.' },
+  { t: 'Installatiecheck', d: 'We bekijken je verwarming, radiatoren en meterkast.' },
+  { t: 'Installatieplan', d: 'Technisch plan op maat, via videocall of bij je thuis.' },
+  { t: 'Installatie', d: 'Meestal klaar binnen één tot twee dagen.' },
+  { t: 'Subsidie en nazorg', d: 'Wij vragen de ISDE aan en blijven bereikbaar.' },
 ];
 ---
 <Base title="De Klimaatheld – Zorgeloos duurzaam verwarmen in Den Haag">
   <DesktopHome slot="desktop" />
+
   <!-- HERO -->
-  <section class="hero">
-    <div class="container hero__grid">
-      <div>
-        <span class="hero__chip">🔥 Direct energiekosten verlagen</span>
-        <h1>Duizenden euro’s besparen op je energierekening?</h1>
-        <p class="hero__lead">Kies voor een duurzame warmtepomp, inclusief vakkundige installatie en de ISDE-subsidie voor je geregeld.</p>
-      </div>
-      <div id="besparingscheck"><Besparingscheck /></div>
-    </div>
-    <div class="hero__flight" aria-hidden="true">
-      <!-- Kleine actiestreepjes (stripstijl) bij de benen, in zijn vliegrichting -->
-      <svg class="hero__zoef" viewBox="0 0 260 220">
-        <g stroke-linecap="round" fill="none">
-          <path d="M126 160 l-16 12" stroke="#D6283A" stroke-opacity=".75" stroke-width="3" />
-          <path d="M148 178 l-12 10" stroke="#D6283A" stroke-opacity=".6" stroke-width="3" />
-          <path d="M112 186 l-9 7" stroke="#D6283A" stroke-opacity=".45" stroke-width="2.5" />
-        </g>
-      </svg>
-      <span class="hero__gloed"></span>
-      <img class="hero__mascotte" src="/img/mascotte.webp" alt="" width="640" height="620" loading="eager" decoding="async" />
+  <section class="hero donker">
+    <div class="container">
+      <h1>Hoeveel bespaar <em>jij</em> met een warmtepomp?</h1>
+      <p class="hero__lead">In twee minuten je persoonlijke besparing. De ISDE-subsidie voor je warmtepomp vragen wij aan.</p>
+      <img class="hero__held" src="/img/mascotte.webp" alt="" width="640" height="620" />
+      <div id="besparingscheck"><Besparingscheck titel="Bereken je besparing" intro="Waar wil je de besparing van zien?" /></div>
     </div>
   </section>
 
-  <!-- COP -->
-  <section class="section section--white">
-    <div class="container grid grid-2 cop">
-      <div>
-        <span class="label">Meer rendement</span>
-        <h2>Hogere COP bij elke installatie</h2>
-        <p class="lead">Als De Klimaatheld × Heat Geek ontwerpen we je systeem op lage temperatuur en regelen we het waterzijdig in. Het resultaat: een hogere COP, een efficiëntere warmtepomp en elke maand een lagere energierekening.</p>
-      </div>
-      <div class="card">
-        <img class="cop__bron" src="/img/heatgeek-stempel.png?v=2" alt="Heat Geek" width="228" height="101" loading="lazy" />
-        <svg viewBox="0 -26 310 226" role="img" aria-label="Grafiek: COP van De Klimaatheld hoger dan standaard installateur" font-family="Archivo,sans-serif" font-size="10" fill="#5A6475"><path d="M40 160H300M40 125H300M40 90H300M40 55H300M40 20H300" stroke="#E3E7ED"/><text x="32" y="164" text-anchor="end">2</text><text x="32" y="129" text-anchor="end">3</text><text x="32" y="94" text-anchor="end">4</text><text x="32" y="59" text-anchor="end">5</text><text x="32" y="24" text-anchor="end">6</text><text x="40" y="178" text-anchor="middle">-10°</text><text x="92" y="178" text-anchor="middle">-5°</text><text x="144" y="178" text-anchor="middle">0°</text><text x="196" y="178" text-anchor="middle">5°</text><text x="248" y="178" text-anchor="middle">10°</text><text x="300" y="178" text-anchor="middle">15°</text><polygon points="40,132 92,111 144,90 196,69 248,52 300,38 300,94 248,104 196,118 144,132 92,146 40,160" fill="#D6283A" opacity=".08"/><polyline points="40,160 92,146 144,132 196,118 248,104 300,94" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/><polyline points="40,132 92,111 144,90 196,69 248,52 300,38" fill="none" stroke="#D6283A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="38" r="4.5" fill="#D6283A" stroke="#fff" stroke-width="2"/><g class="cop__held" transform="rotate(8 282 24)"><image href="/img/kh-held.webp" x="264" y="6" width="36" height="34"/></g><text x="40" y="196">Buitentemperatuur</text><text x="40" y="10">COP</text></svg>
-        <div class="legend"><span><i class="l-red"></i>De Klimaatheld × Heat Geek</span><span><i class="l-grey"></i>Standaard installateur</span></div>
-        <p class="note">Indicatief. Werkelijke COP hangt af van woning en systeem.</p>
-      </div>
+  <MobielInstallatie />
+  <MobielShowroom />
+
+  <!-- HEAT GEEK -->
+  <section class="section section--white hgk">
+    <div class="container">
+      <h2>Ontworpen, niet gegokt</h2>
+      <p class="lead">Een warmtepomp is zo zuinig als het ontwerp eromheen. Daarom werken we volgens de Heat Geek-methode.</p>
+      <figure class="hgk__graf">
+        <div><img class="hgk__stempel" src="/img/heatgeek-stempel.png?v=2" alt="Heat Geek" width="228" height="101" loading="lazy" />
+        <svg viewBox="0 -26 310 226" role="img" aria-label="Grafiek: COP van De Klimaatheld hoger dan standaard installateur" font-family="Archivo,sans-serif" font-size="10" fill="#5A6475"><path d="M40 160H300M40 125H300M40 90H300M40 55H300M40 20H300" stroke="#E3E7ED"/><text x="32" y="164" text-anchor="end">2</text><text x="32" y="129" text-anchor="end">3</text><text x="32" y="94" text-anchor="end">4</text><text x="32" y="59" text-anchor="end">5</text><text x="32" y="24" text-anchor="end">6</text><text x="40" y="178" text-anchor="middle">-10°</text><text x="92" y="178" text-anchor="middle">-5°</text><text x="144" y="178" text-anchor="middle">0°</text><text x="196" y="178" text-anchor="middle">5°</text><text x="248" y="178" text-anchor="middle">10°</text><text x="300" y="178" text-anchor="middle">15°</text><polygon points="40,132 92,111 144,90 196,69 248,52 300,38 300,94 248,104 196,118 144,132 92,146 40,160" fill="#D6283A" opacity=".08"/><polyline points="40,160 92,146 144,132 196,118 248,104 300,94" fill="none" stroke="#9AA3B2" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/><polyline points="40,132 92,111 144,90 196,69 248,52 300,38" fill="none" stroke="#D6283A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="300" cy="38" r="4.5" fill="#D6283A" stroke="#fff" stroke-width="2"/><g class="cop__held" transform="rotate(8 282 24)"><image href="/img/kh-held.webp" x="264" y="6" width="36" height="34"/></g><text x="40" y="196">Buitentemperatuur</text><text x="40" y="10">COP</text></svg></div>
+        <figcaption><span><i class="l-red"></i>De Klimaatheld × Heat Geek</span><span><i class="l-grey"></i>Standaard installateur</span><small>Indicatief. De werkelijke COP hangt af van je woning en systeem.</small></figcaption>
+      </figure>
+      <ul class="hgk__pijlers">{pijlers.map((p) => <li><strong>{p.t}</strong><span>{p.d}</span></li>)}</ul>
     </div>
   </section>
 
-  <!-- ZORGELOOS -->
-  <section class="section">
-    <div class="container narrow">
-      <h2>Zorgeloos verduurzamen</h2>
-      <p class="lead">De Klimaatheld doet meer dan alleen een warmtepomp installeren. We ontzorgen je van A tot Z.</p>
-      <p>We begeleiden je bij het hele traject: van isolatieadvies tot het aanvragen van de ISDE-subsidie. Is je woning nog niet goed genoeg geïsoleerd? Dan stippelen we samen het juiste traject uit.</p>
-      <Button href="#besparingscheck">Doe de besparingscheck</Button>
+  <!-- EIGEN WERK -->
+  <section class="werk donker">
+    <div class="container">
+      <h2>Je hele huis, door één team</h2>
+      <p>Installateurs uit Den Haag, met eigen monteurs en één aanspreekpunt.</p>
     </div>
+    <ul class="werk__rij" aria-label="Ons werk">
+      {werk.map((w) => <li><a href={w.href}><img src={w.img} alt={w.alt} loading="lazy" /><span><strong>{w.t}</strong>{w.p}</span></a></li>)}
+    </ul>
+    <div class="container"><a class="werk__link" href="/verduurzamen/">Bekijk al ons werk</a></div>
   </section>
 
   <!-- STAPPEN -->
-  <section class="section section--white">
+  <section class="section section--white st">
     <div class="container">
-      <span class="label">Helder & transparant</span>
-      <h2>Zo werkt De Klimaatheld</h2>
-      <p class="lead">In vijf stappen naar een zorgeloze en duurzame woning.</p>
-      <ol class="steps">
-        {stappen.map((s) => (
-          <li class="card step">
-            <div class="step__icon"><span>{s.n}</span><img src={s.icon} alt="" width="80" height="80" loading="lazy" /></div>
-            <div><h3>{s.t}</h3><p>{s.d}</p></div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- WARMTEPOMPEN -->
-  <section class="section">
-    <div class="container">
-      <span class="label">Onze warmtepompen</span>
-      <h2>Weheat warmtepompen</h2>
-      <div class="grid grid-3">
-        {warmtepompen.filter((w) => w.merk === 'Weheat').map((w) => (
-          <a class="card pump" href={kaartLink(w).href}>
-            <div class="pump__img"><ProductImage src={w.img} alt={w.name} class="pump__pi" /></div>
-            <span class="pump__tag">{w.tag}</span>
-            <h3>{w.name}</h3>
-            <p class="pump__price">{w.from == null ? <strong>Prijs op aanvraag</strong> : <>v.a. <strong>{euro(w.from)}</strong> <small>incl. montage</small></>}</p>
-            <span class="pump__link">{w.page ? 'Stel samen' : kaartLink(w).label} →</span>
-          </a>
-        ))}
-      </div>
-      <p style="margin-top:24px"><Button href="/warmtepompen/" variant="outline">Alle warmtepompen</Button></p>
-    </div>
-  </section>
-
-  <!-- GASVRIJ / HYBRIDE -->
-  <section class="gv">
-    <div class="container narrow gv__txt">
-      <span class="label">Comfortabel wonen</span>
-      <h2>Gasvrij of hybride wonen</h2>
-      <p>Met de hoge en wisselende gasprijzen is overstappen financieel slim. Je verlaagt direct je maandelijkse energiekosten, waardoor je de installatie sneller terugverdient.</p>
-      <p>Een warmtepomp haalt warmte uit de buitenlucht en geeft hetzelfde comfort als een cv-ketel: een warm huis en warm tapwater, zonder gas te verbranden.</p>
-      <a class="gv__link" href="/verduurzamen/">Bekijk ons werk →</a>
-    </div>
-    <figure class="gv__beeld">
-      <img class="gv__groot" src="/img/werk-installatie-binnen.webp" alt="Door De Klimaatheld geplaatste Weheat-installatie met boiler- en buffervat" width="941" height="1672" loading="lazy" />
-      <span class="gv__tag gv__tag--binnen">Binnen</span>
-      <div class="gv__klein">
-        <img src="/img/werk-installatie-buiten.webp" alt="Weheat-buitenunit tegen de gevel" width="900" height="782" loading="lazy" />
-        <span class="gv__tag">Buiten</span>
-      </div>
-    </figure>
-  </section>
-
-  <!-- SERVICE & ONDERHOUD -->
-  <section class="section section--white hs">
-    <div class="container narrow">
-      <span class="label">Service & onderhoud</span>
-      <h2>Ook na de installatie in goede handen</h2>
-      <p>Een warmtepomp of airco koop je voor jaren. Daarom houden we na de installatie een oogje in het zeil: we kijken op afstand mee, plannen je onderhoud op tijd in en zijn snel bereikbaar als er iets is. Zo blijft je installatie jarenlang zuinig draaien.</p>
-      <ul class="checks hs__checks">
-        <li>Monitoring op afstand in elk pakket</li>
-        <li>Jaarlijks onderhoud en winterklaar-check</li>
-        <li>Voorrang en snelle hulp bij storing</li>
-      </ul>
-      <div class="hs__knoppen">
-        <Button href="/service/" full>Bekijk service & onderhoud →</Button>
-        <a class="hs__link" href="/service/afsluiten/">Direct een servicepakket afsluiten</a>
-      </div>
+      <h2>Van check tot warm huis</h2>
+      <ol>{stappen.map((s, i) => <li><span aria-hidden="true">{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}</ol>
     </div>
   </section>
 
   <!-- ISDE + LENING -->
-  <section class="section">
-    <div class="container grid grid-2">
-      <div class="card feature">
-        <span class="badge">Voordeel van de overheid</span>
-        <h3>Maak gebruik van de ISDE-subsidie</h3>
-        <p>De overheid geeft subsidie aan huiseigenaren die een warmtepomp laten installeren. Hoeveel je krijgt hangt af van het type en vermogen.</p>
-        <p>Geen zin in papierwerk? De Klimaatheld verzorgt de volledige subsidieaanvraag voor je.</p>
-        <a class="more" href="/subsidie/">Meer over de ISDE-subsidie →</a>
-      </div>
-      <div class="card feature">
-        <span class="badge">Lage rente</span>
-        <h3>Energiebespaarlening</h3>
-        <p>Met de Energiebespaarlening van het Nationaal Warmtefonds financier je je warmtepomp tegen een lage rente. Bij een lager inkomen kan dat zelfs tegen 0% rente.</p>
-        <p>Zo betaal je de lening af met wat je maandelijks bespaart op je gasrekening. Bekijk de actuele voorwaarden op warmtefonds.nl.</p>
-        <a class="more" href="https://www.warmtefonds.nl" rel="noopener" target="_blank">Check financieringsopties →</a>
-      </div>
+  <section class="section geld">
+    <div class="container">
+      <h2>De overheid betaalt mee</h2>
+      <p class="lead">Voor een warmtepomp kun je ISDE-subsidie krijgen. Hoeveel hangt af van het model. Wij doen de aanvraag.</p>
+      <a class="geld__rij" href="/subsidie/"><span><strong>ISDE per model</strong>Bekijk de bedragen en voorwaarden</span><b aria-hidden="true">→</b></a>
+      <a class="geld__rij" href="https://www.warmtefonds.nl" target="_blank" rel="noopener"><span><strong>Gespreid betalen</strong>Energiebespaarlening van het Nationaal Warmtefonds</span><b aria-hidden="true">→</b></a>
+      <a class="geld__rij" href="/service/"><span><strong>Service en onderhoud</strong>Monitoring op afstand in elk pakket</span><b aria-hidden="true">→</b></a>
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="final">
-    <div class="container final__grid">
-      <div>
-        <span class="label">Klaar voor de volgende stap?</span>
-        <h2>Start jouw besparing vandaag</h2>
-        <ul class="checks">
-          <li>Gratis advies van specialisten</li>
-          <li>Fabrieksgarantie veilig met een servicecontract</li>
-          <li>ISDE-subsidie voor je geregeld</li>
-        </ul>
-      </div>
-      <div><Button href="#besparingscheck" variant="light">Doe de besparingscheck →</Button></div>
+  <!-- SLOT -->
+  <section class="slot donker">
+    <div class="container">
+      <h2>Klaar voor de volgende stap?</h2>
+      <p>Binnen 1 werkdag een persoonlijk advies. Geen verkooppraatjes.</p>
+      <Button href="/offerte/" variant="light" full>Vraag offerte aan</Button>
+      <a class="slot__bel" href={site.phoneHref}>Of bel {site.phone}</a>
     </div>
   </section>
 </Base>
 
 <style>
-  .narrow { max-width: 760px; }
-  .section--white { background: #fff; }
+  .hero { position: relative; padding: 28px 0 88px; background: radial-gradient(75% 26% at 100% 0%, rgba(214,40,58,.42), rgba(214,40,58,0) 75%), #0B132B; color: #fff; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 44px), 0 100%); }
+  .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: var(--red); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .hero .container { position: relative; z-index: 1; }
+  .hero h1 { margin: 0; color: #fff; font-size: clamp(2.9rem, 14vw, 3.5rem); line-height: .9; font-weight: 900; font-stretch: 65%; }
+  .hero h1 em { font-style: normal; color: #FF5A6B; }
+  .hero__lead { margin: 16px 0 0; font-size: 1.06rem; line-height: 1.45; color: #C9CFDA; }
+  .hero__held { width: 164px; height: auto; margin: 2px 4px -40px auto; }
+  #besparingscheck { position: relative; }
+  #besparingscheck :global(.bc) { border-top: 0; border-radius: 18px; padding: 22px 18px 18px; }
+  #besparingscheck :global(.bc__table) { margin: 0 -18px; }
+  #besparingscheck :global(.bc__title) { font-size: 1.85rem; margin-bottom: 6px; }
 
-  .hero { background: radial-gradient(120% 80% at 100% 0%, rgba(214,40,58,.35) 0%, transparent 55%), linear-gradient(165deg, #0B132B 0%, var(--navy) 55%, #1A1A1A 100%); color: #fff; padding: 48px 0 64px; }
-  .hero h1 { color: #fff; }
-  /* Mascotte: vliegt vanaf de overgang naar wit omhoog, rechtsonder in de hero */
-  .hero { position: relative; padding-bottom: 84px; overflow-x: clip; }
-  .hero + .section { padding-top: 70px; } /* ruimte voor de benen van de mascotte */
-  .hero__flight { position: absolute; right: 0; bottom: -92px; width: 250px; height: 220px; z-index: 2; pointer-events: none; }
-  .hero__zoef { position: absolute; left: -10px; bottom: 0; width: 260px; height: 220px; animation: zoef 3.2s ease-in-out infinite; }
-  .hero__gloed { position: absolute; right: 30px; top: 30px; width: 170px; height: 150px; border-radius: 50%; background: radial-gradient(closest-side, rgba(214,40,58,.45), rgba(214,40,58,0)); filter: blur(6px); }
-  .hero__mascotte { position: absolute; right: 6px; bottom: 0; width: 178px; height: auto; transform: rotate(-4deg); filter: drop-shadow(0 6px 6px rgba(11,19,43,.28)); animation: zweef 3.2s ease-in-out infinite; }
-  @keyframes zweef { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(4px, -6px) rotate(-3deg); } }
-  @keyframes zoef { 0%, 100% { opacity: .85; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(4px, -6px); } }
-  @media (prefers-reduced-motion: reduce) { .hero__mascotte, .hero__zoef { animation: none; } }
-  .hero__chip { display: inline-block; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; margin-bottom: 16px; }
-  .hero__lead { color: #C9CFDA; font-size: 1.1rem; max-width: 560px; }
-  .hero__grid { display: grid; gap: 28px; align-items: center; }
-  #besparingscheck { scroll-margin-top: 90px; }
-  .hero__card { background: #fff; color: var(--text); border-radius: 12px; padding: 22px; box-shadow: 0 24px 48px -12px rgba(11,19,43,.4); border-top: 3px solid var(--red); }
-  .hero__card-title { font-size: 1.6rem; margin-bottom: 4px; }
-  .hero__card > p { color: var(--muted); }
-  .hero__hint { font-size: .85rem; margin: 12px 0 0; }
-  
-  .cop { align-items: center; }
-  .cop .card { position: relative; }
-  .cop__bron { position: absolute; top: 10px; left: 14px; width: 76px; height: auto; pointer-events: none; }
-  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: .85rem; margin-top: 8px; }
-  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+  .hgk { padding-top: 52px; }
+  .hgk__graf { margin: 0 0 22px; }
+  .hgk__graf div { position: relative; }
+  .hgk__graf svg { display: block; width: 100%; height: auto; }
+  .hgk__stempel { position: absolute; right: 14px; bottom: 25%; width: 78px; height: auto; opacity: .9; filter: invert(1) grayscale(1) opacity(.55); }
+  .hgk figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; }
+  .hgk figcaption small { width: 100%; font-size: .8rem; color: var(--muted); }
+  .hgk i { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }
   .l-red { background: var(--red); }
   .l-grey { background: repeating-linear-gradient(90deg, #9AA3B2 0 5px, transparent 5px 9px); }
-  .note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+  .hgk__pijlers { list-style: none; margin: 0; padding: 0; }
+  .hgk__pijlers li { display: grid; padding: 13px 0; border-top: 1px solid var(--border); }
+  .hgk__pijlers strong { font-size: 1.08rem; } .hgk__pijlers span { color: var(--muted); }
 
-  .steps { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 14px; }
-  .step { display: flex; gap: 16px; align-items: flex-start; }
-  .step h3 { margin-bottom: 4px; }
-  .step p { margin: 0; color: var(--muted); font-size: .95rem; }
-  .step__icon { position: relative; flex: 0 0 88px; height: 88px; border-radius: 50%; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; }
-  .step__icon img { width: 68px; height: 68px; }
-  .step__icon span { position: absolute; top: -4px; left: -4px; background: var(--red); color: #fff; font-size: .7rem; font-weight: 800; padding: 3px 6px; border-radius: 6px; }
-  
-  .pump { text-decoration: none; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
-  .pump:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -4px rgba(11,19,43,.08); }
-  .pump__img { background: var(--bg); border-radius: 8px; aspect-ratio: 4/3; display: grid; place-items: center; padding: 16px; margin-bottom: 14px; }
-  .pump__img :global(.pump__pi) { width: 80%; filter: drop-shadow(0 10px 12px rgba(20,26,46,.18)); }
-  .pump__img > img { max-height: 100%; object-fit: contain; }
-  /* Gasvrij: eigen werk, schuine foto + buitenunit-kaartje */
-  .gv { background: var(--navy); color: #fff; overflow: hidden; }
-  .gv__txt { padding-top: 56px; padding-bottom: 80px; }
-  .gv h2 { color: #fff; }
-  .gv p { color: #C9CFDA; }
-  .gv .label { color: #FF8A95; }
-  .gv__link { display: inline-block; margin-top: 8px; padding: 9px 16px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 999px; color: #fff; font-weight: 700; font-size: .9rem; text-decoration: none; }
-  .gv__beeld { position: relative; margin: -64px 0 0; }
-  .gv__groot { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%); }
-  .gv__klein { position: absolute; left: 16px; bottom: 20px; width: 44%; background: #fff; padding: 5px; border-radius: 10px; box-shadow: 0 18px 36px -10px rgba(0,0,0,.55); transform: rotate(-3deg); }
-  .gv__klein img { display: block; width: 100%; height: auto; aspect-ratio: 1.15; object-fit: cover; border-radius: 7px; }
-  .gv__tag { position: absolute; left: 12px; bottom: 12px; font-family: inherit; font-size: .72rem; font-weight: 700; letter-spacing: .04em; color: #fff; background: var(--red); padding: 3px 10px; border-radius: 999px; }
-  .gv__tag--binnen { left: auto; right: 16px; bottom: 20px; }
-  .hs .hs__checks { margin: 16px 0 36px; }
-  .hs__knoppen { display: grid; gap: 12px; justify-items: center; }
-  .hs__link { color: var(--red); font-weight: 700; text-decoration: none; font-size: .95rem; }
-  .pump__tag { font-size: .75rem; color: var(--muted); font-weight: 600; }
-  .pump__price { margin: 0 0 8px; }
-  .pump__price small { color: var(--muted); }
-  .pump__link { color: var(--red); font-weight: 700; margin-top: auto; }
+  .werk { padding: 92px 0 84px; margin: -1px 0 -40px; position: relative; z-index: 1; background: #0B132B; color: #fff; clip-path: polygon(0 40px, 100% 0, 100% calc(100% - 40px), 0 100%); }
+  .werk h2 { color: #fff; } .werk p { color: #C9CFDA; }
+  .werk__rij { display: flex; gap: 12px; margin: 6px 0 10px; padding: 0 var(--gutter); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); scrollbar-width: none; }
+  .werk__rij::-webkit-scrollbar { display: none; }
+  .werk__rij li { flex: 0 0 74%; scroll-snap-align: start; }
+  .werk__rij a { position: relative; display: block; color: #fff; text-decoration: none; }
+  .werk__rij img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .werk__rij span { position: absolute; left: 0; right: 0; bottom: 0; display: grid; padding: 34px 16px 13px; background: var(--red); clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%); font-size: .92rem; }
+  .werk__rij strong { font-size: 1.6rem; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
+  .werk__link { display: inline-flex; align-items: center; min-height: 48px; color: #fff; font-weight: 700; text-underline-offset: 4px; }
 
-  .feature { border-top: 3px solid var(--red); }
-  .badge { display: inline-block; background: #FFF0F3; color: var(--red); font-size: .75rem; font-weight: 700; padding: 4px 8px; border-radius: 4px; margin-bottom: 10px; }
-  .more { color: var(--red); font-weight: 700; text-decoration: none; }
+  .st.section { padding-top: 92px; }
+  .st ol { list-style: none; margin: 0; padding: 0; }
+  .st li { display: grid; grid-template-columns: 46px 1fr; padding: 14px 0; border-top: 1px solid var(--border); }
+  .st li > span { font-size: 2.3rem; line-height: .95; font-weight: 900; font-stretch: 65%; color: var(--red); }
+  .st strong { font-size: 1.12rem; } .st p { margin: 0; color: var(--muted); }
 
-  .final { background: linear-gradient(165deg, #0B132B, var(--navy)); color: #fff; padding: 56px 0; }
-  .final h2 { color: #fff; }
-  .final .label { color: #FF8A95; }
-  .final__grid { display: grid; gap: 28px; align-items: center; }
-  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .checks li::before { content: '✓  '; color: #4CC38A; font-weight: 800; }
-  </style>
+  .geld__rij { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 12px 0; border-top: 1px solid #D5DAE2; text-decoration: none; }
+  .geld__rij:last-child { border-bottom: 1px solid #D5DAE2; }
+  .geld__rij span { display: grid; color: var(--muted); font-size: .95rem; } .geld__rij strong { font-size: 1.12rem; color: var(--navy); } .geld__rij b { color: var(--red); font-size: 1.3rem; }
+
+  .slot { padding: 84px 0 48px; background: linear-gradient(115deg, var(--red) 62%, var(--red-dark) 62.2%); color: #fff; clip-path: polygon(0 40px, 100% 0, 100% 100%, 0 100%); }
+  .slot h2 { color: #fff; font-size: 3rem !important; }
+  .slot p { font-size: 1.06rem; margin-bottom: 22px; }
+  .slot__bel { display: grid; place-items: center; min-height: 50px; margin-top: 8px; color: #fff; font-weight: 700; text-underline-offset: 4px; }
+</style>
