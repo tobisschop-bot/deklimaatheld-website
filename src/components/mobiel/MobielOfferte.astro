@@ -1,0 +1,469 @@
+---
+// Mobiele offerteaanvraag: bovenaan de bestelbon met de samenstelling en prijs, daaronder de stappen.
+// Zelfde logica, bedragen en veldnamen als desktop (DkOfferte); de keuze komt binnen via de URL.
+import { bonWarmtepompen as wp, bonAircos as ac, bonCrop as crop } from '../../lib/bestelbon';
+
+interface Opt { v: string; t: string; icon: string }
+interface Props { diensten: Opt[]; bouwjaren: string[]; woningtypes: string[]; verwarming: string[]; wanneer: string[] }
+const { diensten, bouwjaren, woningtypes, verwarming, wanneer } = Astro.props;
+const dienstIcons = Object.fromEntries(diensten.map((d) => [d.t, d.icon]));
+---
+<section class="mo section" data-mo>
+  <div class="container">
+    <!-- Bestelbon: samengesteld product -->
+    <article class="bon" data-b-product hidden aria-label="Jouw bestelbon">
+      <div class="bon__top">
+        <div class="bon__foto" data-b-foto><div class="bon__crop" data-b-crop><img src="" alt="" data-b-img /></div></div>
+        <div class="bon__wat">
+          <p class="bon__label">Jouw bestelbon</p>
+          <h2 class="bon__naam" data-b-naam></h2>
+          <a class="bon__wijzig" href="/warmtepompen/" data-b-edit>Wijzigen</a>
+        </div>
+      </div>
+      <dl class="bon__keuzes" data-b-dl></dl>
+      <div class="bon__prijs" data-b-prijs></div>
+      <div class="bon__net" data-b-net hidden>
+        <span>Na subsidie v.a.</span><strong data-b-nettxt></strong>
+        <div class="bon__balk" aria-hidden="true"><i data-b-balk></i></div>
+      </div>
+      <p class="bon__noot" data-b-noot></p>
+    </article>
+
+    <!-- Alleen een dienst gekozen -->
+    <article class="dienst" data-b-dienst hidden>
+      <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-b-dicon></svg>
+      <div>
+        <h2 class="dienst__naam" data-b-dnaam></h2>
+        <p data-b-dsub></p>
+        <p class="dienst__links"><a data-b-dlink hidden>Eerst zelf samenstellen</a><a href="/offerte/" data-b-anders hidden>Andere dienst</a></p>
+      </div>
+    </article>
+
+    <p class="bchk" data-b-check hidden><strong>Jouw besparingscheck</strong><span data-b-checktxt></span></p>
+
+    <form class="mo__form" name="offerte" method="POST" action="/bedankt/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field" data-offerte>
+      <input type="hidden" name="form-name" value="offerte" />
+      <p class="hp"><label>Niet invullen: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <!-- Keuzes uit de configurators en de besparingscheck (door JS gevuld vanuit de URL) -->
+      <input type="hidden" name="model" data-p="model" />
+      <input type="hidden" name="besparingscheck" data-p="check" />
+      <input type="hidden" name="uitvoering" data-p="uitvoering" />
+      <input type="hidden" name="vermogen" data-p="vermogen" />
+      <input type="hidden" name="kleur" data-p="kleur" />
+      <input type="hidden" name="bediening" data-p="bediening" />
+      <input type="hidden" name="boiler" data-p="boiler" />
+      <input type="hidden" name="ruimtes" data-p="ruimtes" />
+
+      <fieldset class="st" data-step="dienst">
+        <legend class="sr">Dienst</legend>
+        <div class="st__kop"><span class="st__nr" data-nr></span><div><h2>Waarmee kunnen we helpen?</h2><p data-sum></p></div><button type="button" data-edit hidden>Wijzig</button></div>
+        <div class="st__in" data-body>
+          <div class="tegels">
+            {diensten.map((d) => (
+              <label class="tegel">
+                <input type="radio" name="dienst" value={d.t} required />
+                <span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={d.icon} />{d.t}</span>
+              </label>
+            ))}
+          </div>
+          <p class="err" data-err hidden role="alert">Kies een dienst om verder te gaan.</p>
+          <button type="button" class="btn btn--primary btn--full" data-next>Verder</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="st" data-step="woning">
+        <legend class="sr">Jouw woning</legend>
+        <div class="st__kop"><span class="st__nr" data-nr></span><div><h2>Jouw woning</h2><p data-sum data-hint="Adres en type woning"></p></div><button type="button" data-edit hidden>Wijzig</button></div>
+        <div class="st__in" data-body>
+          <div class="adres">
+            <label class="f"><span>Postcode *</span><input name="postcode" placeholder="2511 AB" autocomplete="postal-code" autocapitalize="characters" pattern="\s*[1-9][0-9]{3}\s?[A-Za-z]{2}\s*" required /></label>
+            <label class="f"><span>Huisnr. *</span><input name="huisnummer" inputmode="numeric" placeholder="12" pattern="\s*[0-9]+\s*" required /></label>
+            <label class="f"><span>Toev.</span><input name="toevoeging" placeholder="A" /></label>
+          </div>
+          <p class="gevonden" data-adres hidden aria-live="polite"></p>
+          <fieldset class="chips"><legend>Type woning</legend>
+            <div>{woningtypes.map((t) => <label><input type="radio" name="type-woning" value={t} /><span>{t}</span></label>)}</div>
+          </fieldset>
+          <label class="f"><span>Bouwjaar</span><select name="bouwjaar"><option value="">Kies een periode</option>{bouwjaren.map((b) => <option>{b}</option>)}</select></label>
+          <label class="f"><span>Huidige verwarming</span><select name="huidige-verwarming"><option value="">Kies je huidige verwarming</option>{verwarming.map((b) => <option>{b}</option>)}</select></label>
+          <p class="err" data-err hidden role="alert">Vul een geldige postcode en huisnummer in.</p>
+          <button type="button" class="btn btn--primary btn--full" data-next>Verder naar wensen</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="st" data-step="wensen">
+        <legend class="sr">Wanneer en wensen</legend>
+        <div class="st__kop"><span class="st__nr" data-nr></span><div><h2>Wanneer en wensen</h2><p data-sum data-hint="Startmoment en eventueel een foto"></p></div><button type="button" data-edit hidden>Wijzig</button></div>
+        <div class="st__in" data-body>
+          <fieldset class="chips"><legend>Wanneer wil je starten?</legend>
+            <div>{wanneer.map((t) => <label><input type="radio" name="wanneer" value={t} /><span>{t}</span></label>)}</div>
+          </fieldset>
+          <label class="f"><span>Opmerkingen (optioneel)</span><textarea name="opmerkingen" rows="3" placeholder="Bijvoorbeeld: isolatie of plek voor de buitenunit"></textarea></label>
+          <label class="foto">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span data-file-label>Foto van je cv-ketel of meterkast toevoegen (optioneel)</span>
+            <input class="sr" type="file" name="fotos" accept="image/*" />
+          </label>
+          <button type="button" class="btn btn--primary btn--full" data-next>Verder naar gegevens</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="st" data-step="gegevens">
+        <legend class="sr">Jouw gegevens</legend>
+        <div class="st__kop"><span class="st__nr" data-nr></span><div><h2>Jouw gegevens</h2><p data-sum data-hint="Naam, e-mail en telefoon"></p></div></div>
+        <div class="st__in" data-body>
+          <label class="f"><span>Naam *</span><input name="naam" autocomplete="name" required /></label>
+          <label class="f"><span>E-mailadres *</span><input type="email" name="email" autocomplete="email" required /></label>
+          <label class="f"><span>Telefoonnummer *</span><input type="tel" name="telefoon" autocomplete="tel" required /></label>
+          <label class="akkoord"><input type="checkbox" name="akkoord-privacy" value="ja" required /><span>Ik ga akkoord met de <a href="/privacy/" target="_blank">privacyverklaring</a>. *</span></label>
+          <p class="err" data-err hidden role="alert">Vul je naam, e-mailadres en telefoonnummer in en ga akkoord met de privacyverklaring.</p>
+          <p class="slot" data-slot hidden></p>
+          <button type="submit" class="btn btn--primary btn--full">Verstuur aanvraag</button>
+          <p class="gratis">Gratis en vrijblijvend. We bellen je binnen 1 werkdag.</p>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</section>
+
+<script is:inline define:vars={{ wp, ac, crop, dienstIcons }}>
+(function () {
+  const root = document.querySelector('[data-mo]');
+  const form = root.querySelector('[data-offerte]');
+  const $ = (s, el = root) => el.querySelector(s);
+  const $$ = (s, el = root) => [...el.querySelectorAll(s)];
+  const eur = (n) => '€\u00A0' + Math.round(n).toLocaleString('nl-NL');
+  const nice = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/[-_]/g, ' ') : '');
+  const P = new URLSearchParams(location.search);
+  const get = (k) => (P.get(k) || '').trim();
+  const veld = (n) => form.elements.namedItem(n);
+
+  // ---------- URL naar velden ----------
+  ['postcode', 'huisnummer', 'toevoeging'].forEach((k) => { if (get(k)) veld(k).value = get(k).toUpperCase(); });
+  $$('[data-p]', form).forEach((el) => { el.value = get(el.dataset.p); });
+  const slug = get('model').toLowerCase();
+  const isAirco = get('dienst') === 'Airco' || (!!ac[slug] && !wp[slug]);
+  const prod = slug ? (isAirco ? ac : wp)[slug] : null;
+  let dienst = get('dienst') || (slug ? (isAirco ? 'Airco' : 'Warmtepomp') : '');
+  const radio = $$('input[name="dienst"]', form).find((r) => r.value === dienst);
+  if (radio) radio.checked = true; else dienst = '';
+
+  // ---------- Bestelbon (zelfde regels als desktop) ----------
+  const el = (tag, txt, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; return e; };
+  const row = (k, v, hex) => {
+    const dd = el('dd', v);
+    if (hex) { const i = document.createElement('i'); i.style.background = hex; dd.prepend(i); }
+    const d = document.createElement('div'); d.append(el('dt', k), dd); $('[data-b-dl]').append(d);
+  };
+  const line = (k, v, cls) => { const d = el('div', '', cls); d.append(el('span', k), el('b', v)); $('[data-b-prijs]').append(d); };
+
+  function foto(src, alt) {
+    if (!src) { $('[data-b-foto]').hidden = true; return; }
+    const img = $('[data-b-img]'), box = $('[data-b-crop]'), c = crop[src];
+    img.src = src; img.alt = alt;
+    if (!c) { box.classList.add('is-vol'); return; }
+    const bw = c.box[2] - c.box[0], bh = c.box[3] - c.box[1];
+    box.style.aspectRatio = bw + ' / ' + bh;
+    if (bh > bw) box.style.width = (bw / bh) * 100 + '%';
+    img.style.cssText = `width:${(c.w / bw) * 100}%;left:${(-c.box[0] / bw) * 100}%;top:${(-c.box[1] / bh) * 100}%`;
+  }
+
+  function toonProduct() {
+    if (!prod) return false;
+    let total = null, isde = 0, noot = '';
+    const k = prod.kleuren[get('kleur')] || null;
+    foto((k && k.img) || prod.img, prod.naam + (k ? ' in ' + k.n.toLowerCase() : ''));
+    $('[data-b-naam]').textContent = prod.naam;
+    $('[data-b-edit]').href = prod.href;
+    const vl = get('vermogen');
+    if (!isAirco) {
+      const uId = get('uitvoering'), u = prod.uitv[uId] || null;
+      const b = u && u.b ? prod.boilers[get('boiler')] : null;
+      let base = u ? u.p : null;
+      if (u && prod.verm && vl && prod.verm[vl]) base = prod.verm[vl][uId] ?? null;
+      if (uId) row('Uitvoering', u ? u.n : nice(uId));
+      if (vl) row('Vermogen', vl);
+      if (k) row('Kleur', k.n, k.hex);
+      if (get('bediening')) row('Bediening', get('bediening'));
+      if (b) row('Boilervat', b.n + ' · ' + b.sub);
+      if (u) {
+        const bp = b ? b.p : 0;
+        total = base == null || bp == null ? null : base + bp;
+        line(prod.naam.split(' ').slice(1).join(' ') + ' ' + u.n.toLowerCase(), base == null ? 'op aanvraag' : eur(base));
+        if (b) line('Boilervat ' + b.n, b.p == null ? 'op aanvraag' : eur(b.p));
+      } else if (prod.from != null) {
+        total = prod.from;
+        line(prod.naam, 'v.a. ' + eur(prod.from));
+      }
+      line('Montage en inregelen', 'Inbegrepen', 'is-groen');
+      if (total != null) {
+        line('Totaal v.a.', eur(total), 'is-tot');
+        if (prod.isde) { isde = Math.min(prod.isde, total); line('ISDE-subsidie', '− ' + eur(isde), 'is-groen'); }
+        noot = 'Indicatieve v.a.-prijs incl. montage. De definitieve prijs hoor je na de installatiecheck.' + (prod.isde ? ' ISDE: maximaal bedrag volgens de RVO-lijst.' : '');
+      } else {
+        line('Totaal', 'Op aanvraag', 'is-tot');
+        noot = 'Bij deze keuze maken we de prijs op maat, na de installatiecheck bij je thuis.';
+      }
+    } else {
+      const uitv = get('uitvoering') || 'Single-split', single = /^single/i.test(uitv), v = prod.verm[vl] || null;
+      row('Uitvoering', uitv);
+      if (vl) row('Vermogen', vl + (v ? ' · ' + v.m2 : ''));
+      if (k) row('Kleur', k.n, k.hex);
+      if (get('ruimtes') && uitv !== 'Single-split') row('Ruimtes', get('ruimtes'));
+      if (single && v && v.p != null && (!k || k.t != null)) {
+        const toe = k ? k.t : 0;
+        total = v.p + toe;
+        line(prod.naam + ' ' + vl, eur(v.p));
+        if (toe) line('Kleur ' + k.n.toLowerCase(), '+ ' + eur(toe));
+        line('Montage en leidingwerk', 'Inbegrepen', 'is-groen');
+        line('Totaal v.a.', eur(total), 'is-tot');
+        noot = 'Indicatieve v.a.-prijs incl. montage en btw. De definitieve prijs hoor je na de opname.';
+      } else {
+        line('Advies, montage en leidingwerk', 'Inbegrepen', 'is-groen');
+        line('Totaal', 'Op maat', 'is-tot');
+        noot = single ? 'Bij deze keuze maken we de prijs op maat, na een korte opname.' : 'Voor een dual- of multi-split maken we de prijs op maat, na de opname.';
+      }
+    }
+    if (isde) {
+      $('[data-b-net]').hidden = false;
+      $('[data-b-nettxt]').textContent = eur(total - isde);
+      $('[data-b-balk]').style.width = ((isde / total) * 100).toFixed(1) + '%';
+    }
+    $('[data-b-noot]').textContent = noot;
+    $('[data-slot]').textContent = 'Je vraagt aan: ' + prod.naam + (total != null ? ', v.a.\u00A0' + eur(total) : '') + '.';
+    return true;
+  }
+
+  // Zonnepanelen uit /zonnepanelen/samenstellen/
+  function toonZon() {
+    if (dienst !== 'Zonnepanelen' || !get('panelen')) return false;
+    const n = parseInt(get('panelen'), 10) || 0;
+    const dak = { schuin: 'Schuin dak', plat: 'Plat dak' }[get('dak')] || '';
+    const lig = { zuid: 'zuid', zozw: 'zuidoost/-west', ow: 'oost of west', oostwest: 'oost-west' }[get('ligging')] || '';
+    const pan = { beste: 'Full black (beste keus)', premium: 'Full black back-contact (premium)', extra: 'Full black back-contact top (extra premium)', black: 'Full black', std: 'Standaard' }[get('paneel')] || nice(get('paneel'));
+    const omv = { string: 'string', hybride: 'hybride', micro: 'micro' }[get('omvormer')] || '';
+    const bat = get('batterij'), bp = bat.split('-');
+    const batTxt = bat && bat !== '0' ? bp[0] + (bp[1] ? ' ' + bp[1] + ' kWh' : '') : '';
+    const merk = get('omvormer') === 'micro' ? 'Enphase' : bat.startsWith('Sigenergy') ? 'Sigenergy' : 'Growatt';
+    foto('');
+    $('[data-b-naam]').textContent = n + ' zonnepanelen';
+    $('[data-b-edit]').href = '/zonnepanelen/samenstellen/';
+    row('Panelen', n + '× ' + pan);
+    if (dak) row('Dak', dak + (lig ? ', ' + lig : ''));
+    if (omv) row('Omvormer', merk + ' ' + omv);
+    row('Thuisbatterij', batTxt || 'Geen');
+    if (get('3fase')) row('Meterkast', 'Naar 3-fase');
+    if (get('optimizers')) row('Optimizers', 'Ja');
+    line('Montage en aansluiten', 'Inbegrepen', 'is-groen');
+    line('Totaal', 'Op maat', 'is-tot');
+    $('[data-b-noot]').textContent = 'We maken je prijs op maat, na een korte opname van je dak en meterkast.';
+    veld('model').value = 'zonnepanelen';
+    veld('uitvoering').value = n + ' panelen ' + pan.toLowerCase() + (dak ? ', ' + dak.toLowerCase() + (lig ? ' ' + lig : '') : '') + (omv ? ', ' + merk + ' ' + omv : '') + (batTxt ? ', batterij ' + batTxt : '') + (get('3fase') ? ', 3-fase' : '') + (get('optimizers') ? ', optimizers' : '');
+    $('[data-slot]').textContent = 'Je vraagt aan: ' + n + ' zonnepanelen.';
+    return true;
+  }
+
+  function toonDienst() {
+    const d = $$('input[name="dienst"]', form).find((r) => r.checked)?.value;
+    if (!d) return;
+    $('[data-b-dicon]').innerHTML = dienstIcons[d] || '';
+    $('[data-b-dnaam]').textContent = d;
+    $('[data-b-dsub]').textContent = d === 'Weet ik nog niet'
+      ? 'Geen probleem. Bij de installatiecheck kijken we samen wat het beste bij je woning past.'
+      : 'We stemmen de oplossing af op jouw woning. Daarvoor komen we eerst langs voor de installatiecheck.';
+    const href = { Warmtepomp: '/warmtepompen/', Airco: '/airco/', Zonnepanelen: '/zonnepanelen/samenstellen/' }[d];
+    const a = $('[data-b-dlink]'); a.hidden = !href; if (href) a.href = href;
+    $('[data-b-dienst]').hidden = false;
+  }
+
+  const heeftProduct = toonProduct() || toonZon();
+  $('[data-b-product]').hidden = !heeftProduct;
+  $('[data-slot]').hidden = !heeftProduct;
+  if (!heeftProduct && dienst) { toonDienst(); $('[data-b-anders]').hidden = false; }
+  if (get('check')) { $('[data-b-checktxt]').textContent = get('check'); $('[data-b-check]').hidden = false; }
+
+  // ---------- Stappen ----------
+  const steps = $$('[data-step]', form);
+  if (dienst) { // dienst is al bekend: niet opnieuw vragen
+    steps.shift().hidden = true;
+    const kop = document.querySelector('.mb-site .ph');
+    if (heeftProduct) kop.querySelector('h1').textContent = 'Rond je aanvraag af';
+    kop.querySelector('.ph__lead').textContent = 'Nog 3 korte stappen. Wat je al gekozen hebt, vragen we niet opnieuw.';
+  }
+  form.noValidate = true;
+  form.classList.add('is-js');
+  let nu = 0;
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const samenvatting = (s) => {
+    const v = (n) => (veld(n).value || '').trim();
+    if (s.dataset.step === 'dienst') return v('dienst');
+    if (s.dataset.step === 'woning') return [v('postcode').toUpperCase() + ' ' + v('huisnummer') + (v('toevoeging') ? ' ' + v('toevoeging') : ''), v('type-woning'), v('bouwjaar')].filter(Boolean).join(' · ');
+    return [v('wanneer'), v('opmerkingen') && 'met opmerking', veld('fotos').files.length && 'met foto'].filter(Boolean).join(' · ') || 'Niets ingevuld';
+  };
+  function show(i, focus) {
+    nu = i;
+    steps.forEach((s, n) => {
+      const klaar = n < i;
+      s.classList.toggle('is-open', n === i);
+      s.classList.toggle('is-klaar', klaar);
+      $('[data-body]', s).hidden = n !== i;
+      const sum = $('[data-sum]', s); sum.textContent = klaar ? samenvatting(s) : n === i ? '' : sum.dataset.hint || '';
+      const e = $('[data-edit]', s); if (e) e.hidden = !klaar;
+      $('[data-nr]', s).textContent = klaar ? '✓' : n + 1;
+    });
+    if (focus) {
+      const h = $('h2', steps[i]); h.tabIndex = -1; h.focus({ preventScroll: true }); // geen toetsenbord dat opspringt
+      steps[i].scrollIntoView({ behavior: rustig ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+  function valid(s) {
+    const fout = $$('input, select, textarea', s).find((f) => !f.checkValidity());
+    const err = $('[data-err]', s); if (err) err.hidden = !fout;
+    if (fout) { fout.focus(); if (fout.type !== 'radio') fout.reportValidity(); }
+    return !fout;
+  }
+  const verder = () => { if (valid(steps[nu]) && nu < steps.length - 1) show(nu + 1, true); };
+  form.addEventListener('click', (e) => {
+    if (e.target.closest('[data-next]')) verder();
+    const ed = e.target.closest('[data-edit]'); if (ed) show(steps.indexOf(ed.closest('[data-step]')), true);
+  });
+  // Enter gaat naar de volgende stap in plaats van meteen versturen
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input') && nu < steps.length - 1) { e.preventDefault(); verder(); }
+  });
+  form.addEventListener('change', (e) => {
+    const s = e.target.closest('[data-step]'), err = s && $('[data-err]', s);
+    if (err && !err.hidden && !s.querySelector(':invalid')) err.hidden = true;
+    if (e.target.name === 'dienst') toonDienst();
+    if (e.target.name === 'fotos') $('[data-file-label]').textContent = e.target.files.length ? e.target.files[0].name : 'Foto van je cv-ketel of meterkast toevoegen (optioneel)';
+  });
+  form.addEventListener('submit', (e) => {
+    const i = steps.findIndex((s) => s.querySelector(':invalid'));
+    if (i >= 0) { e.preventDefault(); show(i, i !== nu); valid(steps[i]); }
+  });
+
+  // ---------- Adres opzoeken (PDOK Locatieserver, open data) ----------
+  const adres = $('[data-adres]');
+  let timer = 0, last = '';
+  async function zoek() {
+    const pc = veld('postcode').value.replace(/\s/g, '').toUpperCase(), nr = veld('huisnummer').value.trim(), key = pc + nr;
+    if (!/^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) || !/^[0-9]+$/.test(nr)) { adres.hidden = true; last = ''; return; }
+    if (key === last) return;
+    last = key;
+    try {
+      const r = await fetch('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1&fl=weergavenaam&fq=type:adres&fq=postcode:' + pc + '&fq=huisnummer:' + nr);
+      const doc = (await r.json())?.response?.docs?.[0];
+      if (key !== last) return;
+      adres.classList.toggle('is-niet', !doc);
+      adres.textContent = doc ? doc.weergavenaam : 'We vinden dit adres niet automatisch. Klopt het? Dan kun je gewoon verder.';
+      adres.hidden = false;
+    } catch { adres.hidden = true; }
+  }
+  ['postcode', 'huisnummer'].forEach((n) => veld(n).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(zoek, 350); }));
+  zoek();
+
+  show(0);
+})();
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* Bestelbon: papieren bon met kartelrand */
+  .bon { --t: 8px; margin-bottom: 36px; padding-bottom: calc(18px + var(--t)); background: #fff; border-radius: 14px 14px 0 0; filter: drop-shadow(0 1px 0 rgba(20,26,46,.12)) drop-shadow(0 10px 18px rgba(20,26,46,.1));
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--t)) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--t)) 100%; }
+  .bon__top { display: flex; align-items: stretch; min-height: 132px; border-bottom: 2px dashed var(--border); }
+  .bon__foto { flex: 0 0 42%; display: grid; place-items: center; padding: 14px 22px 14px 12px; background: #E9EDF3; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  .bon__crop { position: relative; width: 100%; overflow: hidden; }
+  .bon__crop img { position: absolute; max-width: none; height: auto; }
+  .bon__crop.is-vol { height: 108px; }
+  .bon__crop.is-vol img { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .bon__wat { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 14px 14px 4px 10px; }
+  .bon__foto[hidden] + .bon__wat { padding-left: 18px; }
+  .bon__label { margin: 0 0 6px; color: var(--red); font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .bon__naam { margin: 0; font-size: 1.6rem; line-height: .98; }
+  .bon__wijzig { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--red); font-weight: 700; text-underline-offset: 4px; }
+  .bon__keuzes { margin: 0; padding: 14px 18px; border-bottom: 2px dashed var(--border); }
+  .bon__keuzes :global(div) { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 4px 0; }
+  .bon__keuzes :global(dt) { color: var(--muted); }
+  .bon__keuzes :global(dd) { margin: 0; font-weight: 700; }
+  .bon__keuzes :global(i) { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 50%; vertical-align: -2px; box-shadow: inset 0 0 0 1px rgba(20,26,46,.25); }
+  .bon__prijs { padding: 14px 18px 12px; }
+  .bon__prijs :global(div) { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 4px 0; }
+  .bon__prijs :global(b) { white-space: nowrap; }
+  .bon__prijs :global(.is-groen b) { color: #17694A; }
+  .bon__prijs :global(.is-tot) { margin-top: 8px; padding-top: 12px; border-top: 2px solid var(--navy); font-weight: 800; }
+  .bon__prijs :global(.is-tot b) { font-size: 2rem; line-height: 1; font-weight: 900; font-stretch: 76%; }
+  .bon__net { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin: 0 18px; padding: 12px 14px 14px; border-radius: 8px; background: var(--green-soft); color: #11523A; font-weight: 800; }
+  .bon__net strong { font-size: 1.6rem; line-height: 1; font-weight: 900; font-stretch: 76%; }
+  .bon__balk { flex: 0 0 100%; height: 8px; margin-top: 10px; overflow: hidden; border-radius: 4px; background: #fff; }
+  .bon__balk i { display: block; height: 100%; background: #1E9E6A; }
+  .bon__noot { margin: 14px 18px 0; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+
+  /* Alleen een dienst */
+  .dienst { display: flex; gap: 16px; margin-bottom: 28px; padding: 18px; background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+  .dienst > svg { flex: none; color: var(--red); }
+  .dienst__naam { margin: 2px 0 6px; font-size: 1.6rem; }
+  .dienst p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .dienst__links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .dienst__links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--red); font-weight: 700; text-underline-offset: 4px; }
+  .bchk { display: grid; gap: 4px; margin: 0 0 28px; padding: 14px 18px; border-radius: 12px; background: var(--green-soft); color: #11523A; font-size: .95rem; }
+
+  /* Stappen */
+  .mo__form { display: grid; gap: 10px; }
+  .mo__form .btn { font-family: inherit; padding-inline: 16px; }
+  .st { min-width: 0; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: #fff; scroll-margin-top: 84px; }
+  .st:not(.is-open):not(.is-klaar) { background: none; }
+  .st__kop { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; }
+  .st__kop > div { flex: 1; min-width: 0; }
+  .st__nr { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #C5CCD6; color: var(--muted); font-weight: 800; }
+  .is-open .st__nr { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .is-klaar .st__nr { background: #1E7F58; border-color: #1E7F58; color: #fff; }
+  .st h2 { margin: 0; font-size: 1.6rem; outline: none; }
+  .st__kop p { margin: 3px 0 0; font-size: .9rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+  .st__kop p:empty { display: none; }
+  .st__kop button { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--red); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .st__in { display: grid; gap: 18px; padding: 6px 16px 20px; }
+
+  .tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tegel { position: relative; cursor: pointer; }
+  .tegel:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tegel input, .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .tegel span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; min-height: 92px; padding: 12px 6px; text-align: center; font-size: .97rem; border: 2px solid var(--border); border-radius: 10px; font-weight: 700; line-height: 1.2; }
+  .tegel:last-child:nth-child(odd) span { flex-direction: row; min-height: 60px; }
+  .tegel svg { flex: none; }
+  .tegel input:checked + span { border-color: var(--red); box-shadow: 0 0 0 3px rgba(214,40,58,.12); }
+  .tegel input:checked + span svg { color: var(--red); }
+  .tegel input:focus-visible + span, .chips input:focus-visible + span, .foto:focus-within { outline: 3px solid var(--navy); outline-offset: 2px; }
+
+  .adres { display: grid; grid-template-columns: minmax(0, 1fr) 84px 68px; gap: 8px; }
+  .f { display: grid; gap: 6px; min-width: 0; }
+  .f > span, .chips legend { padding: 0; font-size: .95rem; font-weight: 700; color: var(--navy); }
+  .f input, .f select, .f textarea { width: 100%; min-width: 0; min-height: 52px; padding: 12px; border: 1px solid #B9C1CD; border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-size: 1rem; }
+  .f input::placeholder, .f textarea::placeholder { color: #6B7585; }
+  .f textarea { resize: vertical; }
+  .f input:focus, .f select:focus, .f textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20,26,46,.16); }
+  .gevonden { margin: -6px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--green-soft); color: #11523A; font-weight: 700; font-size: .95rem; }
+  .gevonden.is-niet { background: #F1F3F7; color: var(--navy); font-weight: 400; }
+
+  .chips { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .chips legend { margin-bottom: 8px; }
+  .chips div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { position: relative; cursor: pointer; }
+  .chips span { display: flex; align-items: center; min-height: 46px; padding: 0 15px; border: 2px solid var(--border); border-radius: 8px; font-weight: 600; }
+  .chips input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .foto { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 14px; border: 2px dashed #B9C1CD; border-radius: 10px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+  .foto svg { flex: none; } .foto span { min-width: 0; overflow-wrap: anywhere; }
+  .akkoord { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: center; min-height: 48px; cursor: pointer; }
+  .akkoord input { width: 24px; height: 24px; margin: 0; accent-color: var(--red); }
+  .akkoord a { color: var(--red); font-weight: 700; }
+  .err { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--red-soft); color: var(--red-dark); }
+  .slot { margin: 0; padding-top: 14px; border-top: 1px solid var(--border); font-weight: 700; }
+  .gratis { margin: -6px 0 0; text-align: center; text-wrap: balance; font-size: .9rem; color: var(--muted); }
+  /* Zonder JS staat alles open en is er alleen een verzendknop */
+  .mo__form:not(.is-js) [data-next] { display: none; }
+</style>
