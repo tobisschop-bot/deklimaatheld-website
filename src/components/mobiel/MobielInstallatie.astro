@@ -9,7 +9,10 @@ const items = [
 ---
 <section class="section inst">
   <div class="container">
-    <h2>Welke installatie past bij jou?</h2>
+    <div class="inst__kop">
+      <h2>Welke installatie past bij jou?</h2>
+      <img src="/img/mascotte.webp" alt="" width="640" height="620" loading="lazy" />
+    </div>
     {items.map((x, i) => (
       <details name="installatie" open={i === 0}>
         <summary>{x.kort}</summary>
@@ -25,6 +28,10 @@ const items = [
 </section>
 
 <style>
+  /* Kop links, de held vliegt er rechts naast */
+  .inst__kop { display: grid; grid-template-columns: minmax(0, 1fr) 40%; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .inst__kop h2 { margin: 0; font-size: min(8.8vw, 2.25rem); text-wrap: wrap; }
+  .inst__kop img { display: block; width: 100%; height: auto; }
   .inst details { border-bottom: 1px solid #D5DAE2; }
   .inst details:first-of-type { border-top: 1px solid #D5DAE2; }
   .inst summary { position: relative; display: flex; align-items: center; min-height: 64px; padding-right: 44px; list-style: none; cursor: pointer; font-size: 1.55rem; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
