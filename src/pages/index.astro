@@ -20,11 +20,11 @@ const werk = [
   { t: 'Meterkast', p: 'Wateringen', img: '/img/case-wateringen-meterkast.webp', alt: 'Nieuwe meterkast in Wateringen', href: '/verduurzamen/' },
 ];
 const stappen = [
-  { t: 'Besparingscheck', d: 'Online, gratis en in twee minuten.' },
-  { t: 'Installatiecheck', d: 'We bekijken je verwarming, radiatoren en meterkast.' },
-  { t: 'Installatieplan', d: 'Technisch plan op maat, via videocall of bij je thuis.' },
-  { t: 'Installatie', d: 'Meestal klaar binnen één tot twee dagen.' },
-  { t: 'Subsidie en nazorg', d: 'Wij vragen de ISDE aan en blijven bereikbaar.' },
+  { t: 'Besparingscheck', icon: '/icons/01-besparingscheck.svg', d: 'Online, gratis en in twee minuten.' },
+  { t: 'Installatiecheck', icon: '/icons/02-installatiecheck.svg', d: 'We bekijken je verwarming, radiatoren en meterkast.' },
+  { t: 'Installatieplan', icon: '/icons/03-installatieplan.svg', d: 'Technisch plan op maat, via videocall of bij je thuis.' },
+  { t: 'Installatie', icon: '/icons/04-installatie.svg', d: 'Meestal klaar binnen één tot twee dagen.' },
+  { t: 'Subsidie en nazorg', icon: '/icons/05-subsidie-nazorg.svg', d: 'Wij vragen de ISDE aan en blijven bereikbaar.' },
 ];
 ---
 <Base title="De Klimaatheld – Zorgeloos duurzaam verwarmen in Den Haag">
@@ -73,7 +73,7 @@ const stappen = [
   <section class="section section--white st">
     <div class="container">
       <h2>Van check tot warm huis</h2>
-      <ol>{stappen.map((s, i) => <li><span aria-hidden="true">{i + 1}</span><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}</ol>
+      <ol>{stappen.map((s, i) => <li><div class="st__icoon"><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><img src={s.icon} alt="" width="60" height="60" loading="lazy" /></div><div><strong>{s.t}</strong><p>{s.d}</p></div></li>)}</ol>
     </div>
   </section>
 
@@ -138,9 +138,11 @@ const stappen = [
   .werk__link { display: inline-flex; align-items: center; min-height: 48px; color: #fff; font-weight: 700; text-underline-offset: 4px; }
 
   .st.section { padding-top: 92px; }
-  .st ol { list-style: none; margin: 0; padding: 0; }
-  .st li { display: grid; grid-template-columns: 46px 1fr; padding: 14px 0; border-top: 1px solid var(--border); }
-  .st li > span { font-size: 2.3rem; line-height: .95; font-weight: 900; font-stretch: 65%; color: var(--red); }
+  .st ol { list-style: none; margin: 0; padding: 4px 0 0 4px; display: grid; gap: 18px; }
+  .st li { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: center; }
+  .st__icoon { position: relative; display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg); }
+  .st__icoon img { width: 60px; height: 60px; }
+  .st__icoon span { position: absolute; top: -4px; left: -4px; padding: 5px 7px; border-radius: 6px; background: var(--red); color: #fff; font-size: .76rem; line-height: 1; font-weight: 800; }
   .st strong { font-size: 1.12rem; } .st p { margin: 0; color: var(--muted); }
 
   .geld__rij { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 12px 0; border-top: 1px solid #D5DAE2; text-decoration: none; }
