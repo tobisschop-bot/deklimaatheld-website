@@ -11,7 +11,7 @@ const items = [
   <div class="container">
     <div class="inst__kop">
       <h2>Welke installatie past bij jou?</h2>
-      <img src="/img/mascotte.webp" alt="" width="640" height="620" loading="lazy" />
+      <div class="inst__held"><img src="/img/mascotte.webp" alt="" width="640" height="620" loading="lazy" /></div>
     </div>
     {items.map((x, i) => (
       <details name="installatie" open={i === 0}>
@@ -31,7 +31,13 @@ const items = [
   /* Kop links, de held vliegt er rechts naast */
   .inst__kop { display: grid; grid-template-columns: minmax(0, 1fr) 40%; align-items: center; gap: 10px; margin-bottom: 18px; }
   .inst__kop h2 { margin: 0; font-size: min(8.8vw, 2.25rem); text-wrap: wrap; }
-  .inst__kop img { display: block; width: 100%; height: auto; }
+  /* Zelfde zweefbeweging als de held op desktop (dk-zweef), met een schaduw die meebeweegt */
+  .inst__held { position: relative; padding-bottom: 16px; }
+  .inst__held img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 8px rgba(20,26,46,.22)); animation: held-zweef 3.2s ease-in-out infinite; }
+  .inst__held::after { content: ''; position: absolute; left: 14%; right: 26%; bottom: 0; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,26,46,.34), rgba(20,26,46,0)); animation: held-schaduw 3.2s ease-in-out infinite; }
+  @keyframes held-zweef { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes held-schaduw { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.72); opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .inst__held img, .inst__held::after { animation: none; } }
   .inst details { border-bottom: 1px solid #D5DAE2; }
   .inst details:first-of-type { border-top: 1px solid #D5DAE2; }
   .inst summary { position: relative; display: flex; align-items: center; min-height: 64px; padding-right: 44px; list-style: none; cursor: pointer; font-size: 1.55rem; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; }
