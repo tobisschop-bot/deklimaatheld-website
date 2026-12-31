@@ -1,50 +1,70 @@
 ---
+// Mobiele header "rode diagonaal": logo links, rode hoek met menuknop rechts, menu over het hele scherm.
+// Werkt zonder JavaScript via <details>. Op desktop verborgen (Base.astro toont daar DkHeader).
 import Logo from './Logo.astro';
-import { site, nav } from '../data/site';
+import ProductImage from './ProductImage.astro';
+import { site } from '../data/site';
+const rest = [
+  { label: 'Vloerverwarming', href: '/vloerverwarming/' },
+  { label: 'LT-verwarming', href: '/lt-verwarming/' },
+  { label: 'Service', href: '/service/' },
+  { label: 'Subsidie', href: '/subsidie/' },
+  { label: 'Ons werk', href: '/verduurzamen/' },
+  { label: 'Over ons', href: '/over-ons/' },
+];
 ---
 <header class="header">
-  <div class="container header__inner">
-    <Logo />
-    <nav class="header__nav" aria-label="Hoofdmenu">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+  <Logo />
+  <details class="mm" data-mm>
+    <summary aria-label="Menu">
+      <svg class="mm__open" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      <svg class="mm__dicht" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </summary>
+    <nav class="mm__paneel" aria-label="Mobiel menu">
+      <div class="mm__groot">
+        <a href="/warmtepompen/"><span>Warmtepompen</span><ProductImage src="/img/weheat-sparrow-koper.webp" alt="" class="mm__wp" /></a>
+        <a href="/airco/"><span>Airco</span><img class="mm__ac" src="/img/airco/daikin-perfera.webp" alt="" width="1200" height="520" loading="lazy" /></a>
+        <a href="/zonnepanelen/"><span>Zonnepanelen</span><svg width="112" height="73" viewBox="0 0 120 78" aria-hidden="true"><path d="M26 4h68l24 70H2z" fill="#0B132B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M60 4v70M43 4L31 74M77 4l12 70M18 27h84M10 50h100" stroke="#fff" stroke-width="1.5" opacity=".55"/></svg></a>
+      </div>
+      <div class="mm__rest">{rest.map((i) => <a href={i.href}>{i.label}</a>)}</div>
+      <p class="mm__info"><a href={site.phoneHref}>{site.phone}</a><span>{site.hours}, {site.region}</span></p>
     </nav>
-    <div class="header__actions">
-      <a class="icon-btn" href={site.phoneHref} aria-label="Bel ons">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-      </a>
-      <a class="cta" href="/offerte/">Offerte</a>
-      <details class="menu">
-        <summary aria-label="Menu openen">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </summary>
-        <nav class="menu__panel" aria-label="Mobiel menu">
-          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
-          <a href="/offerte/" class="menu__cta">Offerte aanvragen</a>
-          <p class="menu__info">{site.region} · {site.hours}</p>
-        </nav>
-      </details>
-    </div>
-  </div>
+  </details>
 </header>
 
+<script>
+  // Escape sluit het menu; daarna staat de focus weer op de knop.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll<HTMLDetailsElement>('[data-mm][open]').forEach((d) => { d.open = false; d.querySelector('summary')?.focus(); });
+  });
+  // Terug-knop van de browser: menu niet open laten staan.
+  window.addEventListener('pageshow', () => document.querySelectorAll<HTMLDetailsElement>('[data-mm]').forEach((d) => (d.open = false)));
+</script>
+
 <style>
-  /* Zwevende glazen header op donkere strook – sluit aan op de donkere hero */
-  .header { background: #0B132B; position: sticky; top: 0; z-index: 50; padding: 10px 10px 0; }
-  .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 62px; padding: 0 8px 0 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-  .header :global(.logo__img) { filter: invert(1); }
-  .header__nav { display: none; gap: 28px; font-weight: 600; }
-  .header__nav a { text-decoration: none; color: rgba(255,255,255,.88); }
-  .header__nav a:hover { color: #ff6b7a; }
-  .header__actions { display: flex; align-items: center; gap: 8px; }
-  .icon-btn, .menu summary { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
-  .icon-btn { background: rgba(214,40,58,.18); color: #ff6b7a; border: 1px solid rgba(214,40,58,.35); }
-  .menu summary { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.14); list-style: none; }
-  .menu summary::-webkit-details-marker { display: none; }
-  .cta { display: none; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; padding: 11px 18px; border-radius: 12px; }
-  .menu { position: relative; }
-  .menu__panel { position: absolute; right: 0; top: 56px; width: min(280px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 8px; display: flex; flex-direction: column; }
-  .menu__panel a { padding: 12px; text-decoration: none; font-weight: 600; border-radius: 8px; }
-  .menu__panel a:hover { background: var(--bg); }
-  .menu__panel .menu__cta { background: var(--red); color: #fff; text-align: center; margin-top: 6px; }
-  .menu__info { margin: 10px 12px 4px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: center; }
+  .header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; height: 64px; padding-left: 16px; background: #0B132B; color: #fff; }
+  .header::after { content: ''; position: absolute; top: 0; right: 0; width: 112px; height: 64px; background: var(--red); clip-path: polygon(28px 0, 100% 0, 100% 100%, 0 100%); pointer-events: none; }
+  .header > :global(.logo) { position: relative; z-index: 3; min-height: 48px; }
+  .header > :global(.logo .logo__img) { filter: invert(1); width: min(196px, 52vw); }
+  .mm > summary { position: absolute; z-index: 3; top: 0; right: 0; width: 84px; height: 64px; display: grid; place-items: center; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+  .mm > summary::-webkit-details-marker { display: none; }
+  .mm > summary:focus-visible { outline: 3px solid #fff; outline-offset: -8px; }
+  .mm__dicht, .mm[open] .mm__open { display: none; }
+  .mm[open] .mm__dicht { display: block; }
+  :global(html:has([data-mm][open])) { overflow: hidden; }
+
+  .mm__paneel { position: fixed; z-index: 2; top: 0; bottom: var(--cta-h, 0px); left: 0; right: 0; max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; background: #fff; color: var(--navy); animation: mm-in .28s cubic-bezier(.2,.8,.2,1); }
+  @keyframes mm-in { from { transform: translateX(40px); opacity: 0; } }
+  .mm__groot { position: relative; display: grid; gap: 2px; padding: 76px 20px 74px; background: #0B132B; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 62px), 0 100%); }
+  .mm__groot::before { content: ''; position: absolute; inset: 0; background: var(--red); clip-path: polygon(78% 0, 100% 0, 100% 100%, 30% 100%); }
+  .mm__groot a { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: clamp(76px, 13svh, 108px); color: #fff; font-size: 2.25rem; line-height: 1; font-weight: 900; font-stretch: 65%; text-transform: uppercase; text-decoration: none; }
+  .mm__groot :global(.mm__wp) { width: 92px; flex: none; margin-right: 6px; }
+  .mm__groot .mm__ac { width: 138px; height: auto; flex: none; margin-right: -8px; }
+  .mm__groot svg { flex: none; }
+  .mm__rest { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; padding: 0 20px; }
+  .mm__rest a { display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid var(--border); font-size: 1.06rem; font-weight: 700; text-decoration: none; }
+  .mm__info { display: grid; margin: 18px 20px 24px; font-size: .9rem; color: var(--muted); }
+  .mm__info a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.25rem; font-weight: 800; color: var(--navy); text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) { .mm__paneel { animation: none; } }
 </style>

@@ -5,9 +5,9 @@ import CtaCard from '../components/CtaCard.astro';
 import { site } from '../data/site';
 
 const waarden = [
-  { icon: '🤝', t: 'Eerlijk advies', d: 'We adviseren alleen wat past bij jouw woning. Geen overgedimensioneerde systemen of onnodige kosten.' },
-  { icon: '🔧', t: 'Vakwerk', d: 'Gecertificeerde installateurs met oog voor nette afwerking.' },
-  { icon: '✅', t: 'Ontzorgen', d: 'Van advies tot subsidie geregeld. Wij verzorgen de ISDE-aanvraag voor je.' },
+  { icon: '🤝', pad: 'M20 6 9 17l-5-5', t: 'Eerlijk advies', d: 'We adviseren alleen wat past bij jouw woning. Geen overgedimensioneerde systemen of onnodige kosten.' },
+  { icon: '🔧', pad: 'M14.5 6.5a4 4 0 0 1 5-3L17 6l1 2 2 1 2-2.500a4 4 0 0 1-5.500 4.500L8 19.500a2.100 2.100 0 0 1-3-3l8.500-8.500z', t: 'Vakwerk', d: 'Gecertificeerde installateurs met oog voor nette afwerking.' },
+  { icon: '✅', pad: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', t: 'Ontzorgen', d: 'Van advies tot subsidie geregeld. Wij verzorgen de ISDE-aanvraag voor je.' },
 ];
 
 
@@ -15,8 +15,8 @@ const diensten = [
   { label: 'Warmtepompen', href: '/warmtepompen/' },
   { label: 'Airco', href: '/airco/' },
   { label: 'CV-ketels' },
-  { label: 'Vloerverwarming' },
-  { label: 'Zonnepanelen' },
+  { label: 'Vloerverwarming', mob: '/vloerverwarming/' },
+  { label: 'Zonnepanelen', mob: '/zonnepanelen/' },
 ];
 ---
 <Base title="Over ons – De Klimaatheld" description="De Klimaatheld: installateurs uit Den Haag die verduurzamen simpel maken.">
@@ -47,7 +47,7 @@ const diensten = [
       <div class="grid">
         {waarden.map((w) => (
           <div class="card value">
-            <span class="value__icon" aria-hidden="true">{w.icon}</span>
+            <span class="value__icon" aria-hidden="true"><span class="alleen-desktop">{w.icon}</span><svg class="alleen-mobiel" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d={w.pad} /></svg></span>
             <h3>{w.t}</h3>
             <p>{w.d}</p>
           </div>
@@ -79,7 +79,7 @@ const diensten = [
           <li>
             {d.href
               ? <a href={d.href}><span>{d.label}</span><span aria-hidden="true">→</span></a>
-              : <div><span>{d.label}</span></div>}
+              : <>{d.mob && <a class="alleen-mobiel" href={d.mob}><span>{d.label}</span><span aria-hidden="true">→</span></a>}<div class:list={{ 'alleen-desktop': d.mob }}><span>{d.label}</span></div></>}
           </li>
         ))}
       </ul>
@@ -91,7 +91,7 @@ const diensten = [
     <div class="container">
       <span class="label">Werkgebied</span>
       <div class="card area">
-        <h3>📍 {site.region}</h3>
+        <h3><span class="alleen-desktop" style="display:inline">📍 </span>{site.region}</h3>
         <p>Actief in Den Haag en de omliggende gemeenten, met lokale monteurs voor snelle service.</p>
       </div>
     </div>
@@ -116,6 +116,7 @@ const diensten = [
   .mascot { display: block; margin: 24px auto 0; width: min(240px, 70%); height: auto; }
 
   .value__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--red-soft); font-size: 1.2rem; margin-bottom: 12px; }
+  .value__icon svg { color: var(--red); }
   .value h3 { margin-bottom: 6px; }
   .value p { margin: 0; color: var(--muted); }
 

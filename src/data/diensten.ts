@@ -49,7 +49,7 @@ export const airco: DienstData = {
     lead: 'Een airco is een lucht-lucht warmtepomp: stil, zuinig en het hele jaar bruikbaar.',
     cta: { label: 'Gratis advies aanvragen', href: '/offerte/' },
   },
-  product: { icon: 'airco', placeholder: '[Productfoto airco]', caption: 'Wandunit binnen & buitenunit' },
+  product: { icon: 'airco', placeholder: '[Productfoto airco]', img: '/img/case-amsterdam-airco.webp', imgAlt: 'Twee zwarte Daikin-binnenunits, geplaatst in Amsterdam' },
   keuze: {
     title: 'Welke airco past bij jou?',
     lead: 'Kies voor één specifieke leefruimte of een klimaatregeling voor meerdere ruimtes.',
@@ -140,7 +140,7 @@ export const vloerverwarming: DienstData = {
     lead: 'Vloerverwarming geeft gelijkmatige, stille warmte en werkt op een lage temperatuur. Daardoor is het de perfecte partner van een warmtepomp.',
     cta: { label: 'Gratis advies aanvragen', href: '/offerte/?dienst=Vloerverwarming' },
   },
-  product: { icon: 'vloer', placeholder: '[Foto vloerverwarming]', caption: 'Leidingen in de vloer, verdeler in de meterkast of trapkast' },
+  product: { icon: 'vloer', placeholder: '[Foto vloerverwarming]', img: '/img/case-vloer-woonkamer.webp', imgAlt: 'Vloerverwarming in aanleg in een woonkamer in Nootdorp' },
   keuze: {
     title: 'Welke vloerverwarming past bij jou?',
     lead: 'We werken met twee methodes: infrezen in je bestaande dekvloer, of opbouw op je huidige vloer.',

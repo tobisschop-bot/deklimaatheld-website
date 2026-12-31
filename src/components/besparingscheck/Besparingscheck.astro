@@ -14,14 +14,14 @@ const modellen = Object.values(configurators)
     hybride: m.uitvoeringen.find((u) => u.id === 'hybride')?.price ?? null,
     allElectric: m.uitvoeringen.find((u) => u.id === 'all-electric')?.price ?? null,
   }));
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
+interface Props { compact?: boolean; titel?: string; intro?: string }
+const { compact = false, titel = 'Hoeveel kan jij besparen?', intro = 'Wil je besparen met een lucht-waterwarmtepomp of een lucht-luchtwarmtepomp?' } = Astro.props;
 ---
 <div class:list={['bc', { 'bc--compact': compact }]} data-bc data-modellen={JSON.stringify(modellen)}>
   <!-- Stap 1: soort -->
   <section class="bc__step" data-s="1">
-    <h2 class="bc__title">Hoeveel kan jij besparen?</h2>
-    <p class="bc__sub">Wil je besparen met een lucht-waterwarmtepomp of een lucht-luchtwarmtepomp?</p>
+    <h2 class="bc__title">{titel}</h2>
+    <p class="bc__sub">{intro}</p>
     <div class="bc__choices bc__choices--2">
       <button type="button" class="bc__tile" data-soort="lucht-water">
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="19" cy="25" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 17v16M11 25h16" stroke="currentColor" stroke-width="2"/><path d="M32 20h6M32 25h6M32 30h6" stroke="#D6283A" stroke-width="2.5" stroke-linecap="round"/></svg>

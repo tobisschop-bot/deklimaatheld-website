@@ -4,8 +4,10 @@ import '../styles/global.css';
 // zodat de mobiele site (en tablet 600–1023 px) exact blijft zoals hij is.
 import '../styles/desktop-home.css';
 import '../styles/desktop.css';
+import '../styles/mobiel.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import MobielCta from '../components/mobiel/MobielCta.astro';
 import DkHeader from '../components/desktop/DkHeader.astro';
 import DkFooter from '../components/desktop/DkFooter.astro';
 interface Props { title: string; description?: string }
@@ -46,6 +48,7 @@ const hasDesktop = dkHtml.trim().length > 0;
         <Header />
         <main><slot /></main>
         <Footer />
+        <MobielCta />
       </div>
       <div class="dk-site"><Fragment set:html={dkHtml} /></div>
     </body>
@@ -55,6 +58,7 @@ const hasDesktop = dkHtml.trim().length > 0;
       <Header />
       <main><slot /></main>
       <Footer />
+      <MobielCta />
       <DkFooter />
     </body>
   )}
