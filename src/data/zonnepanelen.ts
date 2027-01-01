@@ -72,7 +72,7 @@ export const merken = [
 
 export const faq = [
   { q: 'Hoeveel panelen heb ik nodig?', a: 'Dat hangt af van je verbruik en de ruimte op je dak. Met de configurator krijg je een eerste idee. Bij de opname rekenen we het precies na.' },
-  { q: 'Wat verandert er als salderen stopt?', a: 'Vanaf 1 januari 2027 kun je teruggeleverde stroom niet meer wegstrepen tegen je verbruik. Je krijgt wel een terugleververgoeding van je energieleverancier. Hoe meer je zelf gebruikt, hoe meer je panelen opleveren.' },
+  { q: 'Wat merk ik van het einde van salderen?', a: 'Sinds 1 januari 2027 kun je teruggeleverde stroom niet meer wegstrepen tegen je verbruik. Je krijgt wel een terugleververgoeding van je energieleverancier. Hoe meer je zelf gebruikt, hoe meer je panelen opleveren.' },
   { q: 'Kan ik later nog een thuisbatterij toevoegen?', a: 'Ja, als je kiest voor een hybride omvormer. Die is klaar voor een batterij, zodat je er later een bij zet zonder nieuwe omvormer.' },
   { q: 'Is een thuisbatterij slim voor mij?', a: 'Dat hangt af van wanneer je stroom gebruikt. Lever je overdag veel terug en gebruik je ’s avonds veel, bijvoorbeeld met een warmtepomp of elektrisch koken, dan haal je met een batterij meer uit je panelen. We rekenen het samen met je door.' },
   { q: 'Kan er een batterij bij mijn bestaande zonnepanelen?', a: 'Vaak wel. Soms is een andere omvormer nodig, bijvoorbeeld een hybride omvormer. Dat bekijken we bij de opname.' },
