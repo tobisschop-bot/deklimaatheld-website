@@ -1,0 +1,206 @@
+---
+// Mobiele versie van /zonnepanelen/: zelfde inhoud als desktop (DkZonnepanelen), ingericht voor een telefoon.
+import Faq from '../../Faq.astro';
+import ZonDak from './ZonDak.astro';
+import ZonSchuif from './ZonSchuif.astro';
+import ZonStroom from './ZonStroom.astro';
+import { merken, faq, reken } from '../../../data/zonnepanelen';
+import { opbrengst, nl } from '../../../lib/zonnestroom';
+
+const o = opbrengst(reken.startPanelen);
+// Salderen is sinds 1 januari 2027 gestopt: de vraag in de tegenwoordige tijd
+const vragen = faq.map((f) => (f.q === 'Wat verandert er als salderen stopt?'
+  ? { q: 'Wat merk ik van het einde van salderen?', a: f.a.replace('Vanaf 1 januari 2027', 'Sinds 1 januari 2027') } : f));
+const waarom = [
+  { t: 'Minder stroom inkopen', d: 'Wat je dak opwekt, hoef je niet te kopen. Zeker overdag, als de wasmachine, vaatwasser of laadpaal draait.', i: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>', c: '#8A6200' },
+  { t: 'Verwarmen met eigen stroom', d: 'Combineer je panelen met een warmtepomp of airco. Dan verwarm en koel je je huis voor een deel met stroom van je eigen dak.', i: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M12 17v-5M9.5 14.5L12 12l2.5 2.5"/>', c: '#D6283A', href: '/warmtepompen/', l: 'Bekijk warmtepompen' },
+  { t: 'Klaar voor een batterij', d: 'Met een hybride omvormer zet je er later makkelijk een thuisbatterij bij. Overdag opladen, ’s avonds gebruiken.', i: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 11v2M7 12h6"/>', c: '#1A7D55' },
+];
+const batterij = [
+  ['Panelen en batterij tegelijk', 'Eén hybride omvormer voor allebei.'],
+  ['Of later erbij', 'Kies nu een hybride omvormer, dan is je set klaar voor een batterij.'],
+  ['Heb je al panelen?', 'Vaak kan er een batterij bij. Soms is een andere omvormer nodig; dat bekijken we bij de opname.'],
+  ['Je meterkast', 'Bij een batterij is een 3-fase aansluiting vaak slim. We checken het vooraf.'],
+];
+const stappen = [
+  ['Stel samen of vraag aan', 'Via de configurator of met een korte aanvraag.'],
+  ['Opname bij je thuis', 'We bekijken je dak, de ligging en je meterkast.'],
+  ['Offerte met vaste prijs', 'Een duidelijk voorstel, inclusief montage.'],
+  ['Montage en oplevering', 'We leggen alles aan, testen het en leggen de app uit.'],
+];
+---
+<div data-zon>
+  <section class="ph zn-hero">
+    <div class="container">
+      <span class="label label--pill">Zonnestroom</span>
+      <h1>Stroom van <em>je eigen dak</em></h1>
+      <p class="ph__lead">Schuif en zie wat je dak kan opwekken. Panelen, omvormer en batterij uit één hand, met een vaste prijs inclusief montage.</p>
+      <div class="zn-dak"><ZonDak /></div>
+      <ZonSchuif />
+      <dl class="zn-uit">
+        <div><dt>Opbrengst per jaar</dt><dd>± <span data-o="kwh">{nl(o.kwh)}</span> kWh</dd></div>
+        <div><dt>Waard bij eigen gebruik</dt><dd>tot € <span data-o="euro">{nl(o.euro)}</span></dd></div>
+      </dl>
+      <a class="btn btn--primary btn--full" href="/zonnepanelen/samenstellen/" data-naar>Stel je set samen</a>
+      <p class="zn-noot">Indicatief, voor een schuin dak op het zuiden met panelen van {o.wp} Wp en stroom van € {nl(reken.stroomprijs, 2)} per kWh. Stroom die je teruglevert, levert minder op.</p>
+    </div>
+  </section>
+
+  <section class="zn-sald">
+    <div class="container">
+      <h2>Salderen is voorbij</h2>
+      <p>Sinds 1 januari 2027 streep je teruggeleverde stroom niet meer weg tegen je verbruik. Je krijgt er nog wel een vergoeding voor. <strong>Wat je zelf gebruikt, levert dus het meest op.</strong> Dat lukt met een thuisbatterij, warmtepomp of airco.</p>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <h2>Je eigen stroom, slim gebruikt</h2>
+      <ul class="zn-waarom">
+        {waarom.map((w) => (
+          <li>
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke={w.c} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={w.i} />
+            <div><h3>{w.t}</h3><p>{w.d}</p>{w.href && <a href={w.href}>{w.l} <span aria-hidden="true">→</span></a>}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Van zonlicht tot stopcontact</h2>
+      <ZonStroom />
+      <dl class="zn-delen">
+        <div><dt>Panelen</dt><dd>Maken van licht gelijkstroom. Ook bij bewolking, alleen minder.</dd></div>
+        <div><dt>Omvormer</dt><dd>Zet dat om in de wisselstroom uit je stopcontact. Van Growatt of Enphase.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="zn-bat donker">
+    <div class="container">
+      <h2>De zon, ook <em>’s avonds</em></h2>
+      <p>Overdag wekken je panelen vaak meer op dan je gebruikt. Met een thuisbatterij bewaar je dat voor de avond, als je kookt, wast of je warmtepomp draait.</p>
+    </div>
+    <figure>
+      <img src="/img/case-wateringen-batterij.webp" alt="Growatt-thuisbatterij van 16 kWh met omvormers in Wateringen" width="1000" height="1100" loading="lazy" />
+      <figcaption>Ons werk in Wateringen: thuisbatterij van 16 kWh</figcaption>
+    </figure>
+    <div class="container">
+      <dl>{batterij.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+      <a class="btn btn--primary btn--full" href="/zonnepanelen/samenstellen/?batterij=Growatt">Stel samen met batterij</a>
+      <a class="zn-link" href="/offerte/?dienst=Zonnepanelen">Alleen een batterij? Vraag aan</a>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <h2>Merken die we kennen</h2>
+      <ul class="zn-merken">{merken.map((m) => <li><span>{m.cat}</span><h3>{m.naam}</h3><p>{m.tekst}</p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Zo ziet het eruit</h2>
+      <article class="zn-case">
+        <img src="/img/case-wateringen-groepen.webp" alt="De nieuwe driefase groepenkast met aardlekschakelaars en hoofdschakelaar" width="900" height="783" loading="lazy" />
+        <div><span>Wateringen</span><h3>Zonnepanelen, thuisbatterij en driefase meterkast</h3><p>Met een thuisbatterij van 16 kWh en een nieuwe driefase meterkast. Zo kan de woning de stroom aan van panelen, batterij en elektrische apparaten.</p></div>
+      </article>
+      <article class="zn-case">
+        <img src="/img/case-leiden-batterij.webp" alt="Growatt-thuisbatterij met omvormer in Leiden" width="900" height="783" loading="lazy" />
+        <div><span>Leiden</span><h3>All-electric met thuisbatterij</h3><p>Gas eraf, een Weheat-warmtepomp erin, en daarbij een Growatt APX-thuisbatterij van 10 kWh met omvormer.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <h2>Strak geregeld, in vier stappen</h2>
+      <ol class="zn-stappen">{stappen.map(([a, b], i) => <li><span aria-hidden="true">{i + 1}</span><div><h3>{a}</h3><p>{b}</p></div></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><Faq title="Goed om te weten" items={vragen} /></div></section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-card zn-slot">
+        <h2>Klaar voor je eigen stroom?</h2>
+        <p>Stel je set samen of vraag direct een offerte aan.</p>
+        <a class="btn btn--light" href="/zonnepanelen/samenstellen/">Stel je set samen</a>
+        <a class="zn-link" href="/offerte/?dienst=Zonnepanelen">Vraag direct een offerte aan</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { opbrengst, nl } from '../../../lib/zonnestroom';
+  import { koppelSchuif } from '../../../lib/zonSchuif';
+  const r = document.querySelector<HTMLElement>('[data-zon]');
+  if (r) {
+    const zet = koppelSchuif(r, (n) => {
+      const o = opbrengst(n), t: Record<string, string> = { n: String(n), kwh: nl(o.kwh), euro: nl(o.euro) };
+      r.querySelectorAll<HTMLElement>('[data-o]').forEach((e) => { e.textContent = t[e.dataset.o!]; });
+      r.querySelector<HTMLAnchorElement>('[data-naar]')!.href = `/zonnepanelen/samenstellen/?panelen=${n}`;
+    });
+    zet(Number(r.querySelector<HTMLInputElement>('[data-n]')!.value));
+  }
+</script>
+
+<style>
+  .zn-hero { color: #fff; }
+  .zn-hero h1 { color: #fff; }
+  .zn-hero em, .zn-bat em { font-style: normal; color: #FFD36B; }
+  .ph__lead { margin: 0; color: #C9CFDA; font-size: 1.05rem; }
+  .zn-dak { margin: 24px 0 14px; }
+  .zn-uit { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 8px 0 4px; }
+  .zn-uit dt { font-size: .88rem; line-height: 1.3; color: #C9CFDA; }
+  .zn-uit dd { margin: 4px 0 0; font-size: 1.65rem; line-height: 1; font-weight: 900; font-stretch: 74%; white-space: nowrap; }
+  .zn-uit div:last-child dd { color: #FFD36B; }
+  .zn-noot { margin: 16px 0 0; font-size: .85rem; line-height: 1.45; color: #A9B1BF; }
+
+  .zn-sald { background: #FFE9AE; padding: 0 0 38px; }
+  .zn-sald h2 { margin-bottom: 10px; }
+  .zn-sald p { margin: 0; }
+
+  .zn-waarom { list-style: none; margin: 8px 0 0; padding: 0; }
+  .zn-waarom li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 18px; padding: 20px 0; border-top: 1px solid var(--border); }
+  .zn-waarom h3, .zn-stappen h3 { margin: 0 0 6px; font-size: 1.45rem; }
+  .zn-waarom p, .zn-stappen p { margin: 0; color: var(--muted); }
+  .zn-waarom a { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; color: var(--red); font-weight: 700; text-decoration: none; }
+
+  .zn-delen { margin: 6px 0 0; }
+  .zn-delen div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 13px 0; border-top: 1px solid #D5DAE2; }
+  .zn-delen dt { font-weight: 800; } .zn-delen dd { margin: 0; color: var(--muted); }
+
+  .zn-bat { position: relative; padding: 86px 0 52px; background: #0B132B; color: #C9CFDA; clip-path: polygon(0 40px, 100% 0, 100% 100%, 0 100%); }
+  .zn-bat h2 { color: #fff; font-size: 2.7rem; }
+  .zn-bat figure { position: relative; margin: 26px 0 12px; }
+  .zn-bat figure img { width: 100%; height: 330px; object-fit: cover; object-position: 50% 30%; clip-path: polygon(0 26px, 100% 0, 100% calc(100% - 26px), 0 100%); }
+  .zn-bat figcaption { margin: 10px var(--gutter) 0; font-size: .88rem; color: #A9B1BF; }
+  .zn-bat dl { margin: 0 0 24px; }
+  .zn-bat dl div { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.16); }
+  .zn-bat dt { color: #fff; font-weight: 800; font-size: 1.08rem; } .zn-bat dd { margin: 3px 0 0; }
+  .zn-link { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 6px; color: #fff; font-weight: 700; text-underline-offset: 4px; }
+
+  .zn-merken { list-style: none; margin: 0; padding: 0; }
+  .zn-merken li { padding: 16px 0; border-top: 1px solid var(--border); }
+  .zn-merken span, .zn-case span { font-size: .9rem; font-weight: 700; color: var(--red); }
+  .zn-merken h3 { margin: 4px 0 6px; font-size: 1.6rem; } .zn-merken p { margin: 0; color: var(--muted); }
+
+  .zn-case { overflow: hidden; margin-bottom: 16px; background: #fff; border-radius: 14px; }
+  .zn-case img { width: 100%; height: 210px; object-fit: cover; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%); }
+  .zn-case div { padding: 12px 18px 20px; }
+  .zn-case h3 { margin: 4px 0 8px; font-size: 1.5rem; } .zn-case p { margin: 0; color: var(--muted); }
+
+  .zn-stappen { list-style: none; margin: 8px 0 0; padding: 0; }
+  .zn-stappen li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); }
+  .zn-stappen li > span { font-size: 2.9rem; line-height: .9; font-weight: 900; font-stretch: 66%; color: var(--red); }
+
+  .zn-slot { color: #fff; } .zn-slot h2 { color: #fff; }
+  .btn--light { background: #fff; color: var(--navy); }
+  .zn-slot .zn-link { justify-content: flex-start; }
+</style>

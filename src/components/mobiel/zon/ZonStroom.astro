@@ -1,0 +1,79 @@
+---
+// "Van zonlicht tot stopcontact": tik op overdag/'s avonds en met/zonder batterij en zie waar de stroom heen gaat.
+const L = [
+  { id: 'paneel', d: 'M128 62V112' },               // panelen -> omvormer
+  { id: 'huis', d: 'M152 128H230' },                // omvormer -> huis
+  { id: 'bat-in', d: 'M128 144V188' },              // omvormer -> batterij
+  { id: 'bat-uit', d: 'M128 188V144' },
+  { id: 'net-uit', d: 'M104 128H34V150' },          // naar het net
+  { id: 'net-in', d: 'M34 150V128H104' },
+];
+---
+<div class="zst" data-zst data-tijd="dag" data-bat="ja">
+  <div class="zst__knoppen">
+    <div role="group" aria-label="Moment"><button type="button" data-tijd="dag" aria-pressed="true">Overdag</button><button type="button" data-tijd="avond" aria-pressed="false">’s Avonds</button></div>
+    <div role="group" aria-label="Thuisbatterij"><button type="button" data-bat="ja" aria-pressed="true">Met batterij</button><button type="button" data-bat="nee" aria-pressed="false">Zonder</button></div>
+  </div>
+  <svg viewBox="0 0 340 250" aria-hidden="true">
+    <rect class="lucht" width="340" height="250" />
+    <g class="zon"><circle cx="34" cy="38" r="15" fill="#FFD36B" /><path d="M34 15V10M34 66V61M11 38H6M62 38H57M18 22 14 18M50 54 54 58M50 22 54 18M18 54 14 58" stroke="#FFD36B" stroke-width="3" stroke-linecap="round" /></g>
+    <path class="maan" d="M32 20a20 20 0 1 0 12 32 17 17 0 0 1-12-32z" fill="#E9EDF3" />
+    <path d="M0 232H340V250H0z" fill="#1F2740" />
+    <path d="M72 98H316V232H72z" fill="#fff" /><path d="M56 98 104 44H284L332 98z" fill="#7E4636" />
+    <g class="pan" stroke-width="1.5"><path d="M107 52H149L143 62 133 84H88z" /><path d="M152 52H194V84H152z M197 52H240L250 84H197z" /></g>
+    <path d="M28 232V146M14 158H42M18 170H38" stroke="#8D97A8" stroke-width="5" stroke-linecap="round" fill="none" />
+    {L.map((l) => <path class="buis" d={l.d} data-buis={l.id} />)}{L.map((l) => <path class="loop" d={l.d} data-lijn={l.id} />)}
+    <rect x="104" y="112" width="48" height="32" rx="5" fill="#D6283A" /><path d="M116 131c4-10 8-10 12 0s8 0 12-6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" />
+    <g class="bat"><rect x="104" y="188" width="48" height="44" rx="5" /><rect class="bat__vul" x="109" y="193" width="38" height="34" rx="3" fill="#1E9E6A" /></g>
+    <rect class="raam" x="230" y="112" width="66" height="52" rx="4" /><path d="M263 112V164M230 138H296" stroke="#fff" stroke-width="3" />
+    <path d="M222 232V196H282V232" fill="#E3E7ED" stroke="#8D97A8" stroke-width="2" /><circle cx="252" cy="214" r="11" fill="#fff" stroke="#8D97A8" stroke-width="2" />
+    <g font-family="Archivo,sans-serif" font-size="12.5" font-weight="800" fill="#141A2E"><text x="158" y="118">Omvormer</text><text class="bat" x="158" y="214">Batterij</text><text x="296" y="184" text-anchor="end">Huis</text><text x="46" y="226" text-anchor="middle" class="net">Net</text></g>
+  </svg>
+  <p class="zst__tekst" data-tekst aria-live="polite">Je panelen voeden eerst je huis. Wat overblijft, laadt je batterij. Is die vol, dan lever je terug aan het net.</p>
+</div>
+
+<script>
+  const T: Record<string, [string[], string]> = {
+    'dag-ja': [['paneel', 'huis', 'bat-in'], 'Je panelen voeden eerst je huis. Wat overblijft, laadt je batterij. Is die vol, dan lever je terug aan het net.'],
+    'dag-nee': [['paneel', 'huis', 'net-uit'], 'Je panelen voeden eerst je huis. Wat je niet direct gebruikt, gaat het net op.'],
+    'avond-ja': [['bat-uit', 'huis'], 'Je gebruikt je eigen zonnestroom uit de batterij. Is die leeg, dan haal je stroom van het net.'],
+    'avond-nee': [['net-in', 'huis'], 'Je panelen leveren nu niets. Alle stroom die je gebruikt, koop je in.'],
+  };
+  document.querySelectorAll<HTMLElement>('[data-zst]').forEach((r) => {
+    const toon = () => {
+      const [lijnen, tekst] = T[`${r.dataset.tijd}-${r.dataset.bat}`];
+      r.querySelectorAll<SVGElement>('[data-lijn]').forEach((l) => l.classList.toggle('is-aan', lijnen.includes(l.dataset.lijn!)));
+      r.querySelector('[data-tekst]')!.textContent = tekst;
+      r.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tijd ? b.dataset.tijd === r.dataset.tijd : b.dataset.bat === r.dataset.bat)));
+    };
+    r.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      if (b.dataset.tijd) r.dataset.tijd = b.dataset.tijd; else r.dataset.bat = b.dataset.bat;
+      toon();
+    });
+    toon();
+  });
+</script>
+
+<style>
+  .zst__knoppen { display: grid; gap: 8px; margin-bottom: 14px; }
+  .zst__knoppen > div { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 8px; background: #E3E7ED; }
+  .zst button { min-height: 46px; border: 0; border-radius: 6px; background: none; color: var(--navy); font: inherit; font-weight: 700; cursor: pointer; }
+  .zst button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+  .zst svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .lucht { fill: #BFD6EC; transition: fill .4s; } [data-tijd='avond'] .lucht { fill: #0B132B; }
+  .zon, .maan { transition: opacity .3s; } [data-tijd='dag'] .maan, [data-tijd='avond'] .zon { opacity: 0; }
+  .pan { fill: #0F1424; stroke: #46527A; } [data-tijd='avond'] .pan { fill: #1A2136; }
+  .raam { fill: #9DB4CC; transition: fill .4s; } [data-tijd='avond'] .raam { fill: #FFD36B; }
+  .bat rect:first-child { fill: #fff; stroke: #1E9E6A; stroke-width: 3; }
+  .bat__vul { transform-origin: 128px 227px; animation: laad 3.6s linear infinite; } [data-tijd='avond'] .bat__vul { animation-direction: reverse; }
+  [data-bat='nee'] .bat, [data-bat='nee'] [data-buis^='bat'] { display: none; }
+  .net { fill: #141A2E; } [data-tijd='avond'] .net { fill: #fff; }
+  .buis { fill: none; stroke: #CBD2DC; stroke-width: 6; stroke-linejoin: round; }
+  .loop { display: none; fill: none; stroke: #E39A00; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 12; animation: stroom .7s linear infinite; }
+  .loop.is-aan { display: block; }
+  .zst__tekst { min-height: 4.8em; margin: 16px 0 0; font-size: 1.08rem; font-weight: 600; line-height: 1.5; }
+  @keyframes stroom { to { stroke-dashoffset: -13; } }
+  @keyframes laad { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { .loop, .bat__vul { animation: none; } }
+</style>

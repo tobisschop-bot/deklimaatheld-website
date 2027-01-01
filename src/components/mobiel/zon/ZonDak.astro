@@ -1,0 +1,39 @@
+---
+// Tekening van een huis met panelen op het dak. Elk paneel is een [data-slot]; het script van de pagina zet ze aan.
+import { reken } from '../../../data/zonnepanelen';
+interface Props { aan?: number; plat?: boolean }
+const { aan = reken.startPanelen, plat = false } = Astro.props;
+const slots = Array.from({ length: reken.maxPanelen }, (_, i) => ({ k: i % 10, r: Math.floor(i / 10), aan: i < aan }));
+---
+<svg class="zd" viewBox="0 0 356 200" aria-hidden="true">
+  <g data-huis="schuin">
+    <path d="M6 150 50 150 112 36z" fill="#CFC6BA" />
+    <g transform="translate(50 150) skewX(-28.5)">
+      <rect y="-114" width="240" height="114" fill="#7E4636" />
+      <path d="M0-95H240M0-76H240M0-57H240M0-38H240M0-19H240" stroke="#000" stroke-opacity=".2" stroke-width="2" />
+      {slots.map((s) => <g class:list={['zd__p', { 'is-aan': s.aan }]} data-slot transform={`translate(${10 + s.k * 22.1} ${-105 + s.r * 33})`}><rect width="20.6" height="31" /><path d="M6.9 0V31M13.7 0V31M0 10.3H20.6M0 20.7H20.6" /></g>)}
+    </g>
+    <path d="M6 150H50V200H6z" fill="#D9D2C8" /><path d="M50 150H290V200H50z" fill="#F7F3EE" />
+    <path d="M74 161H108V185H74zM232 161H266V185H232z" fill="#9DB4CC" stroke="#fff" stroke-width="3" /><path d="M157 158H183V200H157z" fill="#141A2E" />
+  </g>
+  {plat && (
+    <g data-huis="plat" hidden>
+      <g transform="translate(36 118) skewX(-32)">
+        <rect y="-88" width="250" height="88" fill="#8C939F" /><rect x="3" y="-85" width="244" height="82" fill="#A9AFB9" />
+        {slots.map((s) => <g class:list={['zd__p', { 'is-aan': s.aan }]} data-slot transform={`translate(${10 + s.k * 23.1} ${-79 + s.r * 25})`}><rect width="21" height="21" /><path d="M7 0V21M14 0V21M0 10.5H21" /></g>)}
+      </g>
+      <path d="M36 118H286V200H36z" fill="#F7F3EE" /><path d="M36 118H286V125H36z" fill="#D9D2C8" /><path d="M286 118 341 30V112L286 200z" fill="#CFC6BA" />
+      <path d="M60 142H102V176H60zM140 142H182V176H140zM220 142H262V176H220z" fill="#9DB4CC" stroke="#fff" stroke-width="3" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .zd { display: block; width: 100%; height: auto; }
+  .zd [hidden] { display: none; }
+  .zd__p rect { fill: none; stroke: #fff; stroke-opacity: .22; stroke-dasharray: 3 2; }
+  .zd__p path { fill: none; stroke: none; }
+  .zd__p.is-aan rect { fill: #0F1424; stroke: #46527A; stroke-opacity: 1; stroke-dasharray: none; }
+  .zd__p.is-aan path { stroke: #fff; stroke-opacity: .13; stroke-width: .7; }
+  .zd__p.is-oost.is-aan rect { fill: #27314F; }
+</style>

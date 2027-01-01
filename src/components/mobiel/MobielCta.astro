@@ -3,11 +3,11 @@
 // Niet op pagina's met een eigen balk (configurators) of een formulier waar je al bezig bent.
 import { site } from '../../data/site';
 const pad = Astro.url.pathname.replace(/index\.html$/, '');
-const verborgen = /^\/(warmtepompen|airco)\/[^/]+\/?$/.test(pad) || /^\/(offerte|bedankt|service\/afsluiten|service\/bedankt)\/?$/.test(pad);
+const verborgen = /^\/(warmtepompen|airco)\/[^/]+\/?$/.test(pad) || /^\/(offerte|bedankt|zonnepanelen\/samenstellen|service\/afsluiten|service\/bedankt)\/?$/.test(pad);
 const regels: [RegExp, string, string][] = [
   [/^\/vloerverwarming/, 'Vraag offerte', '/offerte/?dienst=Vloerverwarming'],
   [/^\/lt-verwarming/, 'Vraag offerte', '/offerte/?dienst=LT-verwarming'],
-  [/^\/zonnepanelen/, 'Vraag offerte', '/offerte/?dienst=Zonnepanelen'],
+  [/^\/zonnepanelen/, 'Stel je set samen', '/zonnepanelen/samenstellen/'],
   [/^\/service/, 'Kies je pakket', '/service/afsluiten/'],
 ];
 const r = regels.find(([re]) => re.test(pad));

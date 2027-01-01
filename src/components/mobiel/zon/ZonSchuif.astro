@@ -1,0 +1,25 @@
+---
+// Schuif voor het aantal panelen, met min- en plusknop (gedeeld door de pagina en de configurator).
+import { reken } from '../../../data/zonnepanelen';
+---
+<div class="zsch">
+  <div class="zsch__top"><label for="zon-aantal">Aantal panelen</label><output for="zon-aantal" data-o="n">{reken.startPanelen}</output></div>
+  <div class="zsch__rij">
+    <button type="button" data-min aria-label="Eén paneel minder">−</button>
+    <input id="zon-aantal" type="range" min={reken.minPanelen} max={reken.maxPanelen} value={reken.startPanelen} data-n />
+    <button type="button" data-plus aria-label="Eén paneel meer">+</button>
+  </div>
+</div>
+
+<style>
+  .zsch__top { display: flex; align-items: baseline; justify-content: space-between; font-weight: 700; }
+  .zsch__top output { font-size: 3rem; line-height: 1; font-weight: 900; font-stretch: 72%; }
+  .zsch__rij { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+  .zsch button { width: 48px; height: 48px; padding: 0; border: 2px solid rgba(255,255,255,.35); border-radius: 50%; background: none; color: #fff; font: inherit; font-size: 1.6rem; line-height: 1; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+  .zsch input { --p: 31%; -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; }
+  .zsch input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFD36B var(--p), rgba(255,255,255,.28) var(--p)); }
+  .zsch input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFD36B var(--p), rgba(255,255,255,.28) var(--p)); }
+  .zsch input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; border: 4px solid #fff; border-radius: 50%; background: var(--red); box-shadow: 0 3px 10px rgba(0,0,0,.4); }
+  .zsch input::-moz-range-thumb { width: 24px; height: 24px; border: 4px solid #fff; border-radius: 50%; background: var(--red); }
+  .zsch input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
+</style>

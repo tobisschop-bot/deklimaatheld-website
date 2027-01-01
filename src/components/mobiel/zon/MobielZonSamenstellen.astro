@@ -1,0 +1,229 @@
+---
+// Mobiele zonnepanelenconfigurator: zelfde keuzes, sommen en offertelink als desktop (DkZpSamenstellen).
+import ZonDak from './ZonDak.astro';
+import ZonSchuif from './ZonSchuif.astro';
+import { reken, daken, panelen, omvormers, batterijMerken, batterijKwh } from '../../../data/zonnepanelen';
+import { nl } from '../../../lib/zonnestroom';
+---
+<div data-zc>
+  <section class="ph zc-hero">
+    <div class="container">
+      <nav class="ph__crumbs" aria-label="Kruimelpad"><a href="/">Home</a><span>&nbsp;/&nbsp;</span><a href="/zonnepanelen/">Zonnepanelen</a><span>&nbsp;/ Samenstellen</span></nav>
+      <h1>Schuif. Kies. <em>Wek op.</em></h1>
+      <div class="zc-seg" role="group" aria-label="Daktype" style="--k:2">{daken.map((d, i) => <button type="button" data-dak={d.id} aria-pressed={i === 0 ? 'true' : 'false'}>{d.naam}</button>)}</div>
+      {daken.map((d, i) => <div class="zc-seg" role="group" aria-label={d.liggingKop} style={`--k:${d.liggingen.length}`} data-liggroep={d.id} hidden={i !== 0}>{d.liggingen.map((l, j) => <button type="button" data-lig={l.id} aria-pressed={j === 0 ? 'true' : 'false'}>{l.naam}</button>)}</div>)}
+      <div class="zc-dak"><ZonDak plat /></div>
+      <ZonSchuif />
+      <dl class="zc-uit">
+        <div><dt>Vermogen</dt><dd><span data-o="kwp"></span> kWp</dd></div>
+        <div><dt>Dakruimte</dt><dd>± <span data-o="m2"></span> m²</dd></div>
+        <div><dt>Opbrengst per jaar</dt><dd>± <span data-o="kwh"></span> kWh</dd></div>
+        <div class="is-zon"><dt>Waard bij eigen gebruik</dt><dd>tot € <span data-o="euro"></span></dd></div>
+      </dl>
+      <p class="zc-noot">Indicatief: <span data-o="wp"></span> Wp per paneel en stroom van € {nl(reken.stroomprijs, 2)} per kWh. Stroom die je teruglevert, levert minder op. We meten je dak na bij de opname.</p>
+    </div>
+  </section>
+
+  <section class="container zc">
+    <fieldset>
+      <legend>Kies je paneel</legend>
+      <div class="zc-lijst">
+        {panelen.map((p, i) => (
+          <label class="zc-opt"><input type="radio" name="zc-paneel" value={p.id} checked={i === 0} />
+            <span class="zc-opt__in zc-opt__in--p">
+              <svg width="42" height="60" viewBox="0 0 42 60" aria-hidden="true"><rect width="42" height="60" rx="2" fill={p.kleur} />{i === 0 && <path d="M14 0V60M28 0V60M0 15H42M0 30H42M0 45H42" stroke="#fff" stroke-opacity=".2" />}</svg>
+              <span><span class="zc-opt__kop"><strong>{p.naam}</strong><b>{p.wp} Wp</b></span><em>{p.label}</em><small>{p.uitleg}</small></span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p class="zc-na">Alle drie full black, A-merk. Merk en garantie kiezen we samen in de offerte.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Kies je omvormer</legend>
+      <div class="zc-lijst">
+        {omvormers.map((o) => (
+          <label class="zc-opt"><input type="radio" name="zc-omv" value={o.id} checked={o.id === 'hybride'} />
+            <span class="zc-opt__in"><span class="zc-opt__kop"><strong>{o.naam}</strong><b data-omvmerk={o.id}>{o.merk}</b></span><small>{o.uitleg}</small></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Thuisbatterij erbij?</legend>
+      <div class="zc-chips">
+        <label><input type="radio" name="zc-bat" value="" checked /><span>Geen</span></label>
+        {batterijMerken.map((m) => <label><input type="radio" name="zc-bat" value={m} /><span>{m}</span></label>)}
+      </div>
+      <div class="zc-chips" data-kwhrij hidden role="group" aria-label="Capaciteit">
+        {batterijKwh.map((k) => <label><input type="radio" name="zc-kwh" value={k} checked={k === 10} /><span>{k} kWh</span></label>)}
+      </div>
+      <p class="zc-na" data-batuitleg></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Extra’s</legend>
+      <label class="zc-sw"><span><strong>Meterkast naar 3-fase</strong><small>Bij een grote set of batterij. We checken het vooraf.</small></span><input type="checkbox" role="switch" name="zc-fase" /><i aria-hidden="true"></i></label>
+      <label class="zc-sw" data-optrij><span><strong>Optimizers</strong><small>Meer opbrengst bij schaduw op een deel van het dak.</small></span><input type="checkbox" role="switch" name="zc-opt" /><i aria-hidden="true"></i></label>
+    </fieldset>
+
+    <article class="zc-bon" aria-label="Jouw set">
+      <h2>Jouw set</h2>
+      <p data-daksamen></p>
+      <div data-regels></div>
+      <div class="zc-bon__tot"><span>Totaal</span><strong data-totaal>Op maat</strong></div>
+      <p class="zc-bon__noot" data-totnoot></p>
+      <a class="btn btn--primary btn--full" href="/offerte/?dienst=Zonnepanelen" data-cta>Vraag offerte aan</a>
+      <p class="zc-bon__klein">Vrijblijvend. Je keuzes gaan mee naar je aanvraag.</p>
+    </article>
+  </section>
+
+  <div class="bar zc-bar" role="region" aria-label="Jouw samenstelling">
+    <p class="bar__sum" data-sum></p>
+    <div class="bar__row">
+      <p class="bar__total"><strong>± <span data-o="kwh"></span> kWh</strong><small>per jaar, prijs op maat</small></p>
+      <a class="bar__btn" href="/offerte/?dienst=Zonnepanelen" data-cta>Vraag offerte</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { daken, panelen, omvormers, batterijPrijs, extraPrijs, batterijMerken } from '../../../data/zonnepanelen';
+  import { opbrengst, nl } from '../../../lib/zonnestroom';
+  import { koppelSchuif } from '../../../lib/zonSchuif';
+
+  const r = document.querySelector<HTMLElement>('[data-zc]');
+  if (r) {
+    const $ = <T extends Element = HTMLElement>(q: string) => r.querySelector<T>(q)!;
+    const $$ = <T extends Element = HTMLElement>(q: string) => [...r.querySelectorAll<T>(q)];
+    const kies = (naam: string, v: string) => { const i = $<HTMLInputElement>(`input[name="zc-${naam}"][value="${v}"]`); if (i) i.checked = true; };
+    const s = { dak: 'schuin', lig: 'zuid', n: 12, paneel: 'beste', omv: 'hybride', bat: '', kwh: 10, fase: false, opt: false };
+    const q = new URLSearchParams(location.search);
+    const qb = q.get('batterij') || '';
+    if (batterijMerken.includes(qb)) s.bat = qb;
+
+    const merk = (id: string) => (id === 'hybride' && s.bat === 'Sigenergy' ? 'Sigenergy' : omvormers.find((o) => o.id === id)!.merk);
+    const regel = (l: string, d: string, p: number | null) => {
+      const e = document.createElement('div'); e.className = 'zc-regel';
+      const a = document.createElement('span'), t = document.createElement('strong'), k = document.createElement('small'), b = document.createElement('b');
+      t.textContent = l; k.textContent = d; b.textContent = p == null ? 'op maat' : '€ ' + nl(p); a.append(t, k); e.append(a, b);
+      return e;
+    };
+
+    function toon() {
+      const dak = daken.find((d) => d.id === s.dak)!, paneel = panelen.find((p) => p.id === s.paneel)!, omv = omvormers.find((o) => o.id === s.omv)!;
+      const lig = dak.liggingen.find((l) => l.id === s.lig)!.naam.toLowerCase();
+      kies('paneel', s.paneel); kies('omv', s.omv); kies('bat', s.bat); kies('kwh', String(s.kwh));
+      $$('[data-dak]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dak === s.dak)));
+      $$('[data-liggroep]').forEach((g) => { g.hidden = g.dataset.liggroep !== s.dak; });
+      $$('[data-lig]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lig === s.lig)));
+      $$<SVGElement>('[data-huis]').forEach((h) => h.toggleAttribute('hidden', h.dataset.huis !== s.dak));
+      $$('[data-huis="plat"] [data-slot]').forEach((p, i) => p.classList.toggle('is-oost', s.lig === 'oostwest' && i % 2 === 1));
+      $('[data-kwhrij]').hidden = !s.bat;
+      $('[data-optrij]').hidden = s.omv === 'micro';
+      $('[data-omvmerk="hybride"]').textContent = merk('hybride');
+      $('[data-batuitleg]').textContent = s.bat ? 'Een batterij vraagt een hybride omvormer. Die hebben we voor je gekozen.' : 'Sla overdag stroom op voor de avond. Je kunt hem ook later toevoegen.';
+
+      const o = opbrengst(s.n, s.paneel, s.dak, s.lig);
+      const t: Record<string, string> = { n: String(s.n), kwp: nl(o.kwp, 1), kwh: nl(o.kwh), euro: nl(o.euro), m2: String(o.m2), wp: String(o.wp) };
+      $$('[data-o]').forEach((e) => { e.textContent = t[e.dataset.o!]; });
+
+      const metOpt = s.opt && s.omv !== 'micro';
+      const regels: [string, string, number | null][] = [
+        [`${s.n}× ${paneel.label} · ${paneel.wp} Wp`, `${paneel.naam}, incl. ${dak.montage}`, paneel.prijsPerStuk == null ? null : paneel.prijsPerStuk * s.n],
+        [`${merk(s.omv)} ${omv.naam.toLowerCase()}-omvormer${s.omv === 'micro' ? 's' : ''}`, s.omv === 'micro' ? `${s.n} stuks` : 'Type stemmen we af op je set', omv.prijs],
+      ];
+      if (s.bat) regels.push([`${s.bat} thuisbatterij ${s.kwh} kWh`, 'Incl. aansluiten', batterijPrijs[s.bat]?.[s.kwh] ?? null]);
+      if (s.fase) regels.push(['Meterkast naar 3-fase', 'Incl. aanmelding netbeheerder', extraPrijs.fase]);
+      if (metOpt) regels.push(['Optimizers', `${s.n} stuks`, extraPrijs.optimizerPerStuk == null ? null : extraPrijs.optimizerPerStuk * s.n]);
+      $('[data-regels]').replaceChildren(...regels.map((x) => regel(...x)));
+      const alles = regels.every((x) => x[2] != null);
+      $('[data-totaal]').textContent = alles ? 'v.a. € ' + nl(regels.reduce((a, x) => a + (x[2] ?? 0), 0)) : 'Op maat';
+      $('[data-totnoot]').textContent = alles ? 'Indicatieve v.a.-prijs incl. montage en btw. Vaste prijs na de opname.' : 'Je prijs maken we op maat, na een korte opname bij je thuis.';
+      $('[data-daksamen]').textContent = `${s.n} panelen, ${nl(o.kwp, 1)} kWp. ${dak.naam}, ${lig}.`;
+      $('[data-sum]').textContent = s.bat ? `${s.n} panelen + batterij` : `${s.n} panelen · ${nl(o.kwp, 1)} kWp`;
+
+      const p = new URLSearchParams({ dienst: 'Zonnepanelen', panelen: String(s.n), paneel: s.paneel, dak: s.dak, ligging: s.lig, omvormer: s.omv, batterij: s.bat ? `${s.bat}-${s.kwh}` : '0' });
+      if (s.fase) p.set('3fase', '1');
+      if (metOpt) p.set('optimizers', '1');
+      $$<HTMLAnchorElement>('[data-cta]').forEach((a) => { a.href = '/offerte/?' + p; });
+    }
+
+    r.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-dak], [data-lig]'); if (!b) return;
+      if (b.dataset.dak) { s.dak = b.dataset.dak; s.lig = daken.find((d) => d.id === s.dak)!.liggingen[s.dak === 'plat' ? 1 : 0].id; } else s.lig = b.dataset.lig!;
+      toon();
+    });
+    r.addEventListener('change', (e) => {
+      const i = e.target as HTMLInputElement;
+      if (i.name === 'zc-paneel') s.paneel = i.value;
+      else if (i.name === 'zc-omv') { s.omv = i.value; if (s.omv !== 'hybride') s.bat = ''; }
+      else if (i.name === 'zc-bat') { s.bat = i.value; if (s.bat) s.omv = 'hybride'; }
+      else if (i.name === 'zc-kwh') s.kwh = Number(i.value);
+      else if (i.name === 'zc-fase') s.fase = i.checked;
+      else if (i.name === 'zc-opt') s.opt = i.checked;
+      else return;
+      toon();
+    });
+    $$<HTMLInputElement>('[role="switch"]').forEach((i) => { i.checked = false; });
+    koppelSchuif(r, (n) => { s.n = n; toon(); })(Number(q.get('panelen')) || s.n);
+  }
+</script>
+
+<style>
+  .zc-hero { color: #fff; } .zc-hero h1 { color: #fff; }
+  .zc-hero em { font-style: normal; color: #FFD36B; white-space: nowrap; }
+  .ph__crumbs { color: #A9B1BF; } .ph__crumbs a { text-decoration: none; }
+  .zc-seg { display: grid; grid-template-columns: repeat(var(--k), minmax(0, auto)); padding: 4px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,.12); }
+  .zc-seg button { min-height: 46px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: #fff; font: inherit; font-size: .97rem; font-weight: 700; line-height: 1.15; cursor: pointer; }
+  .zc-seg button[aria-pressed='true'] { background: #fff; color: var(--navy); }
+  .zc-dak { margin: 18px 0 12px; }
+  .zc-uit { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin: 10px 0 0; }
+  .zc-uit dt { font-size: .88rem; line-height: 1.3; color: #C9CFDA; }
+  .zc-uit dd { margin: 3px 0 0; font-size: 1.6rem; line-height: 1; font-weight: 900; font-stretch: 74%; white-space: nowrap; }
+  .zc-uit .is-zon dd { color: #FFD36B; }
+  .zc-noot { margin: 16px 0 0; font-size: .85rem; line-height: 1.45; color: #A9B1BF; }
+
+  .zc { display: grid; gap: 40px; padding-bottom: 56px; }
+  .zc fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .zc legend { padding: 0; margin-bottom: 14px; font-size: 1.85rem; line-height: 1; font-weight: 900; font-stretch: 70%; text-transform: uppercase; word-spacing: .06em; }
+  .zc input[type='radio'], .zc input[type='checkbox'] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .zc-lijst { display: grid; gap: 10px; }
+  .zc-opt { position: relative; display: block; cursor: pointer; }
+  .zc-opt__in { display: block; padding: 15px 16px; border: 2px solid var(--border); border-radius: 12px; background: #fff; }
+  .zc-opt__in--p { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 15px; align-items: center; }
+  .zc-opt input:checked + .zc-opt__in { border-color: var(--red); box-shadow: 0 0 0 3px rgba(214,40,58,.12); }
+  .zc input:focus-visible + span, .zc input:focus-visible + i { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .zc-opt__kop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .zc-opt__kop strong { font-size: 1.35rem; line-height: 1.05; font-weight: 800; font-stretch: 75%; text-transform: uppercase; }
+  .zc-opt__kop b { white-space: nowrap; }
+  .zc-opt em { display: block; margin-top: 3px; font-style: normal; font-size: .9rem; font-weight: 700; color: var(--red); }
+  .zc-opt small { display: block; margin-top: 5px; font-size: .92rem; line-height: 1.4; color: var(--muted); }
+  .zc-na { margin: 12px 0 0; color: var(--muted); font-size: .95rem; }
+  .zc-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .zc-chips + .zc-chips { margin-top: 8px; }
+  .zc-chips label { position: relative; cursor: pointer; }
+  .zc-chips span { display: grid; place-items: center; min-height: 52px; border: 2px solid var(--border); border-radius: 10px; background: #fff; font-weight: 700; }
+  .zc-chips input:checked + span { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .zc-sw { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 15px 0; border-top: 1px solid #D5DAE2; cursor: pointer; }
+  .zc-sw strong, .zc-sw small { display: block; } .zc-sw small { color: var(--muted); font-size: .92rem; line-height: 1.4; }
+  .zc-sw i { flex: none; position: relative; width: 56px; height: 32px; border-radius: 16px; background: #B4BDCA; transition: background .2s; }
+  .zc-sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .zc-sw input:checked + i { background: #1E7F58; } .zc-sw input:checked + i::after { transform: translateX(24px); }
+
+  .zc-bon { --t: 8px; padding: 22px 18px calc(18px + var(--t)); background: #fff; border-radius: 14px 14px 0 0; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--t)) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--t)) 100%; }
+  .zc-bon h2 { margin-bottom: 6px; } .zc-bon > p { color: var(--muted); }
+  .zc-bon :global(.zc-regel) { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 2px dashed var(--border); }
+  .zc-bon :global(.zc-regel strong), .zc-bon :global(.zc-regel small) { display: block; }
+  .zc-bon :global(.zc-regel small) { color: var(--muted); font-size: .9rem; } .zc-bon :global(.zc-regel b) { white-space: nowrap; font-weight: 600; }
+  .zc-bon__tot { display: flex; align-items: baseline; justify-content: space-between; padding-top: 14px; border-top: 2px solid var(--navy); font-weight: 800; }
+  .zc-bon__tot strong { font-size: 2rem; line-height: 1; font-weight: 900; font-stretch: 76%; }
+  .zc-bon__noot { margin: 8px 0 18px; font-size: .92rem; } .zc-bon__klein { margin: 10px 0 0; text-align: center; font-size: .9rem; }
+
+  .zc-bar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; color: #fff; }
+  .zc-bar p { margin: 0; } .zc-bar .bar__sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zc-bar .bar__total { display: grid; } .zc-bar .bar__btn { color: #fff; text-decoration: none; }
+  @media (max-width: 699.98px), (max-width: 1023.98px) and (hover: none), (max-width: 1023.98px) and (pointer: coarse) { :global(body) { padding-bottom: calc(82px + env(safe-area-inset-bottom)); } }
+</style>
